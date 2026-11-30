@@ -113,6 +113,9 @@ struct ScreenSectionView: View {
                                     navigate(.resourcesFiltered(categoria: categoria))
                                 } else if personalizacao.contains("[OPEN_IA]") {
                                     navigate(.food)
+                                } else if personalizacao.contains("[OPEN_QUESTION]") {
+                                    // Android: INTRODUCTION_6_2 → iOS introduction6(screen:2)
+                                    navigate(.introduction6(screen: 2))
                                 } else if personalizacao == "[OPEN_MENU]" {
                                     dismiss()
                                 } else if personalizacao == "[NEXT_SECTION]" {

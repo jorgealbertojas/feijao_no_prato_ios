@@ -221,8 +221,23 @@ struct DynamicContentView: View {
             let personalizacao = item.personalizacao ?? ""
             let label = (item.descricao ?? item.texto ?? "").uppercased()
             if !personalizacao.isEmpty && !label.isEmpty {
-                BotaoExtraView(label: label, personalizacao: personalizacao) {
-                    onBotaoExtra?(personalizacao)
+                if personalizacao.contains("[CHECK_CONCLUIDO") {
+                    // Android: ContinueCheck1 — checkbox pill that awards gamification points
+                    // and enables CONFIRMAR when checked.
+                    CheckConcluidoView(
+                        label: label,
+                        personalizacao: personalizacao,
+                        onCheckedChange: { isChecked, categoria, tipoAtividade in
+                            onOptionSelected(isChecked ? "respostaCorreta" : "")
+                            if isChecked {
+                                onGamificacao?("", tipoAtividade, "check_\(categoria)_\(tipoAtividade)")
+                            }
+                        }
+                    )
+                } else {
+                    BotaoExtraView(label: label, personalizacao: personalizacao) {
+                        onBotaoExtra?(personalizacao)
+                    }
                 }
             }
 
@@ -1414,5 +1429,56 @@ private struct OtherTextFieldView: View {
               personalizacao == "[TEXT]" else { return }
         didAwardPoints = true
         onGamificacao?("", "[ESCREVER]", "escrever_\(UUID().uuidString)")
+    }
+}
+
+// MARK: - CheckConcluidoView
+// Ports ContinueCheck1 + [CHECK_CONCLUIDO] branch from DynamicPaginas.kt.
+// Android: salmon pill with Checkbox + label; when checked awards gamification
+// points (categoria, tipoAtividade parsed from "[CHECK_CONCLUIDO-cat-tipo]").
+
+private struct CheckConcluidoView: View {
+    let label: String
+    let personalizacao: String
+    let onCheckedChange: (Bool, String, String) -> Void
+
+    @State private var isChecked = false
+
+    // Android primary_100 ≈ salmon/coral pill background
+    private let pillColor = Color(red: 0.820, green: 0.427, blue: 0.322)
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: isChecked ? "checkmark.square.fill" : "square")
+                .font(.system(size: 22))
+                .foregroundColor(.white)
+
+            Text(label)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundColor(.white)
+
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity)
+        .frame(height: 60)
+        .background(pillColor)
+        .clipShape(Capsule())
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+        .onTapGesture {
+            isChecked.toggle()
+            let (categoria, tipoAtividade) = parseCheckValue(personalizacao)
+            onCheckedChange(isChecked, categoria, tipoAtividade)
+        }
+    }
+
+    // Android parseCheckValue: "[CHECK_CONCLUIDO-categoria-tipoAtividade]" → (cat, tipo)
+    private func parseCheckValue(_ value: String) -> (String, String) {
+        let cleaned = value
+            .trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        let parts = cleaned.split(separator: "-", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count >= 3 else { return ("0", value) }
+        return (parts[1], parts[2])
     }
 }

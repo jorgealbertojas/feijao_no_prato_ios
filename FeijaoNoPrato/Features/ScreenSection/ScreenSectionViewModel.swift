@@ -117,9 +117,17 @@ final class ScreenSectionViewModel: ObservableObject {
         guard let page = currentPage,
               let items = page.itens else { return }
 
-        // Outro: free-text field — always "correct", no feedback shown, advances directly.
-        // Android: sets personalizacaoSelecionada = "[NO_FEEDBACK]" and respostaSelecionada = "respostaCorreta".
-        if items.contains(where: { $0.tipo?.lowercased() == "outro" }) {
+        // Outro / CHECK_CONCLUIDO: no feedback, advance directly.
+        // Android: personalizacaoSelecionada = "[NO_FEEDBACK]", respostaSelecionada = "respostaCorreta".
+        let skipFeedbackTipos = ["outro"]
+        if items.contains(where: { skipFeedbackTipos.contains($0.tipo?.lowercased() ?? "") }) {
+            goNext()
+            return
+        }
+        if items.contains(where: {
+            $0.tipo?.lowercased() == "botaoextra" &&
+            $0.personalizacao?.contains("[CHECK_CONCLUIDO") == true
+        }) {
             goNext()
             return
         }
