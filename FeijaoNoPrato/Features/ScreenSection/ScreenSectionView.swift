@@ -101,7 +101,7 @@ struct ScreenSectionView: View {
                             imageBaseURL: viewModel.imageBaseURL,
                             selectedOption: viewModel.selectedOption,
                             tempCorrectCount: viewModel.tempCorrectCount,
-                            onOptionSelected: { viewModel.selectedOption = $0 },
+                            onOptionSelected: { viewModel.selectedOption = $0.isEmpty ? nil : $0 },
                             navigate: navigate,
                             onBotaoExtra: { personalizacao in
                                 if personalizacao.contains("[OPEN_FEIRA") {
@@ -122,6 +122,17 @@ struct ScreenSectionView: View {
                                         UIApplication.shared.open(url)
                                     }
                                 }
+                            },
+                            onGamificacao: { moduloNumero, atividade, refUnica in
+                                let modulo = moduloNumero.isEmpty
+                                    ? String(viewModel.moduloAtual)
+                                    : moduloNumero
+                                gamificacaoViewModel.adicionarPontos(
+                                    modulo_numero: modulo,
+                                    modulo: "0",
+                                    atividade: atividade,
+                                    referenciaUnica: refUnica
+                                )
                             }
                         )
                     }

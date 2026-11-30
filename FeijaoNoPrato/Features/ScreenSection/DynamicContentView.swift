@@ -13,6 +13,8 @@ struct DynamicContentView: View {
     let onOptionSelected: (String) -> Void
     let navigate: (AppRoute) -> Void
     var onBotaoExtra: ((String) -> Void)?
+    // (moduloNumero, atividade, refUnica) — called by OtherTextField when text length > 3
+    var onGamificacao: ((String, String, String) -> Void)?
 
     // Android: parsePersonalizacao — extracts all numbers from personalizacao string
     private func parsePersonalizacao(_ personalizacao: String?) -> Set<Int> {
@@ -223,6 +225,18 @@ struct DynamicContentView: View {
                     onBotaoExtra?(personalizacao)
                 }
             }
+
+        case "outro":
+            // Android: OtherTextField — free-text answer, enables CONFIRMAR when non-blank,
+            // no feedback shown (personalizacaoSelecionada = "[NO_FEEDBACK]" in Android).
+            OtherTextFieldView(
+                label: item.descricao ?? "Digite sua resposta",
+                personalizacao: item.personalizacao ?? "0",
+                onTextValidChange: { isValid in
+                    onOptionSelected(isValid ? "respostaCorreta" : "")
+                },
+                onGamificacao: onGamificacao
+            )
 
         default:
             if let texto = item.texto, !texto.isEmpty {
@@ -1341,5 +1355,64 @@ struct SelectImageGridView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+// MARK: - OtherTextFieldView
+// Ports OtherTextField.kt — free-text field with 110-char limit and char counter.
+// Android: OutlinedTextField, singleLine=false, label from item.descricao, awards
+// [ESCREVER] points when personalizacao=="[TEXT]", text.length>3 and not section 7.
+
+private struct OtherTextFieldView: View {
+    let label: String
+    let personalizacao: String
+    let onTextValidChange: (Bool) -> Void
+    var onGamificacao: ((String, String, String) -> Void)?
+
+    @State private var texto: String = ""
+    @State private var didAwardPoints = false
+
+    private let maxLength = 110
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            ZStack(alignment: .topLeading) {
+                if texto.isEmpty {
+                    Text(label)
+                        .foregroundColor(Color(.placeholderText))
+                        .padding(.top, 8)
+                        .padding(.leading, 4)
+                }
+                TextEditor(text: $texto)
+                    .frame(minHeight: 100)
+                    .onChange(of: texto) { newValue in
+                        if newValue.count > maxLength {
+                            texto = String(newValue.prefix(maxLength))
+                            return
+                        }
+                        onTextValidChange(!newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        awardPointsIfNeeded(length: newValue.count)
+                    }
+            }
+            .padding(8)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Color(.systemGray3), lineWidth: 1)
+            )
+
+            Text("\(texto.count)/\(maxLength)")
+                .font(.system(size: 12))
+                .foregroundColor(Color(.secondaryLabel))
+        }
+    }
+
+    // Android: awards [ESCREVER] once when text.length > 3, personalizacao == "[TEXT]"
+    // and section is not the desafio (section 7).
+    private func awardPointsIfNeeded(length: Int) {
+        guard !didAwardPoints,
+              length > 3,
+              personalizacao == "[TEXT]" else { return }
+        didAwardPoints = true
+        onGamificacao?("", "[ESCREVER]", "escrever_\(UUID().uuidString)")
     }
 }

@@ -117,6 +117,13 @@ final class ScreenSectionViewModel: ObservableObject {
         guard let page = currentPage,
               let items = page.itens else { return }
 
+        // Outro: free-text field — always "correct", no feedback shown, advances directly.
+        // Android: sets personalizacaoSelecionada = "[NO_FEEDBACK]" and respostaSelecionada = "respostaCorreta".
+        if items.contains(where: { $0.tipo?.lowercased() == "outro" }) {
+            goNext()
+            return
+        }
+
         // GrupoImagens [OPTION_IMAGE]: image grid quiz — the GrupoImagens item itself is the question
         if let imageQuiz = items.first(where: {
             $0.tipo?.lowercased() == "grupoimagens" &&
