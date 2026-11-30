@@ -203,11 +203,15 @@ struct DynamicContentView: View {
                     onSelectionChanged: onOptionSelected
                 )
             } else if let opcoes = item.opcoes, !opcoes.isEmpty {
-                PerguntaView(
-                    opcoes: opcoes,
-                    selectedOption: selectedOption,
-                    onSelect: onOptionSelected
-                )
+                // Android: if (option.descricao != "[TEXTO]") — skip [TEXTO] options in non-SELECT_MULT mode
+                let opcoesFiltradas = opcoes.filter { ($0.descricao ?? "") != "[TEXTO]" }
+                if !opcoesFiltradas.isEmpty {
+                    PerguntaView(
+                        opcoes: opcoesFiltradas,
+                        selectedOption: selectedOption,
+                        onSelect: onOptionSelected
+                    )
+                }
             }
 
         case "linkexterno":
