@@ -197,7 +197,9 @@ final class HomeViewModel: ObservableObject {
             let ehPrimeiraSessaoDoModulo1 = modIdx == 1 && sessao == 1
             let jaAvancouDepoisDaPrimeiraSessao = moduloConcluido > 1 || (moduloConcluido == 1 && sessaoConcluida > 1)
             let ehUltimaSessaoDoModuloAtual = modIdx == moduloAtual && sessaoAtual == item.totalSectionsInModule
-            let desbloqueioEspecialFinal = (9...11).contains(modIdx) && ((moduloAtual == 8 && sessaoAtual == 7) || moduloAtual >= 9)
+            // Android: (moduloAtual==8 && sessaoAtual==7) || moduloAtual>=9
+            // iOS: moduloAtual is never written from prefs — use moduloVisual (set by ScreenSectionViewModel)
+            let desbloqueioEspecialFinal = (9...11).contains(modIdx) && (moduloVisual >= 9 || moduloConcluido >= 9)
 
             let statusAtual = ModuleStatusResolver.resolve(
                 modulo: modIdx,
