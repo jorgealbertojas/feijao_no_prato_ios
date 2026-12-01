@@ -33,11 +33,15 @@ struct Introduction6View: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                IntroductionFooterCard(isTransparent: true) {
-                    IntroductionNavRow(
-                        total: totalScreens, current: screenNumber,
-                        onBack: goBack, onNext: goNext
-                    )
+                // Hide nav footer when questionnaire is opened standalone from ScreenSection:
+                // initialScreen==2 ([OPEN_QUESTION]) or dismissAfterConfirm set ([OPEN_QUESTION2])
+                if initialScreen < 2 && dismissAfterConfirm == nil {
+                    IntroductionFooterCard(isTransparent: true) {
+                        IntroductionNavRow(
+                            total: totalScreens, current: screenNumber,
+                            onBack: goBack, onNext: goNext
+                        )
+                    }
                 }
             }
         }
