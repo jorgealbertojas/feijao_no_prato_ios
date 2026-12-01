@@ -38,6 +38,20 @@ final class ScreenModuleViewModel: ObservableObject {
         loadPrefs()
     }
 
+    // Mirror HomeViewModel.saveBeforeNavigation — must be called before navigating to screenSection
+    func saveBeforeNavigation(card: SessionCardState) {
+        prefs.moduloVisual = card.moduleIndex
+        prefs.sessaoVisual = card.sessaoNumero
+        if card.moduleIndex > prefs.moduloVisualMax ||
+           (card.moduleIndex == prefs.moduloVisualMax && card.sessaoNumero > prefs.sessaoVisualMax) {
+            prefs.moduloVisualMax = card.moduleIndex
+            prefs.sessaoVisualMax = card.sessaoNumero
+        }
+        prefs.nivelAtual = card.section.nivel
+        prefs.titleSalvo = card.section.title
+        prefs.totalTela = 0
+    }
+
     // MARK: - Progress
 
     func progressForModule(at tabIndex: Int) -> Float {

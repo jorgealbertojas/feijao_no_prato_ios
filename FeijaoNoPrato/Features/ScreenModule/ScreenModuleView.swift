@@ -138,6 +138,8 @@ struct ScreenModuleView: View {
         .sheet(item: $pendingSection) { card in
             SectionConfirmSheet(card: card) {
                 pendingSection = nil
+                // Save prefs before navigating so ScreenSectionViewModel picks up the correct module/session
+                viewModel.saveBeforeNavigation(card: card)
                 navigate(.screenSection)
             } onCancel: {
                 pendingSection = nil
