@@ -50,28 +50,37 @@ final class HomeViewModel: ObservableObject {
     @Published var titleSalvo: String = ""
 
     // MARK: - Computed card display
+    // Android: CustomCardView uses getModuloVisualQuestionarioFromPrefs / getSessaoVisualQuestionarioFromPrefs
+    // iOS: moduloAtual/sessaoAtual are never written — use moduloVisual/sessaoVisual (set by ScreenSectionViewModel)
+    private var moduloCard: Int { moduloVisual > 0 ? moduloVisual : 1 }
+    private var sessaoCard: Int { sessaoVisual > 0 ? sessaoVisual : 1 }
+
     var sessaoTotal: Int {
-        sectionItems.first(where: { $0.moduleIndex == moduloAtual })?.totalSectionsInModule ?? 0
+        sectionItems.first(where: { $0.moduleIndex == moduloCard })?.totalSectionsInModule ?? 0
     }
 
     var sessaoPosicao: Float {
         guard sessaoTotal > 0 else { return 0 }
-        return Float(sessaoAtual) / Float(sessaoTotal)
+        return Float(sessaoCard) / Float(sessaoTotal)
     }
 
     var nivelExibicao: String {
         let secao = sectionItems.first(where: {
-            $0.moduleIndex == moduloAtual && $0.sessaoDaVez == sessaoAtual
+            $0.moduleIndex == moduloCard && $0.sessaoDaVez == sessaoCard
         })
         return secao?.section.nivel ?? nivelSalvo
     }
 
     var currentSectionTitle: String {
         let secao = sectionItems.first(where: {
-            $0.moduleIndex == moduloAtual && $0.sessaoDaVez == sessaoAtual
+            $0.moduleIndex == moduloCard && $0.sessaoDaVez == sessaoCard
         })
         return secao?.section.title ?? titleSalvo
     }
+
+    // Exposed for ProgressCardView label
+    var moduloParaCard: Int { moduloCard }
+    var sessaoParaCard: Int { sessaoCard }
 
     // MARK: - Private
     private let dataSource = LocalLevelsDataSource()

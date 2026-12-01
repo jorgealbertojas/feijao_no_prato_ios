@@ -103,7 +103,7 @@ struct ProgressCardView: View {
                         .scaledToFit()
                         .frame(width: 12, height: 16)
 
-                    let location = "\(viewModel.nivelExibicao), MÓD. \(viewModel.moduloAtual), SEÇÃO \(viewModel.sessaoAtual)"
+                    let location = "\(viewModel.nivelExibicao), MÓD. \(viewModel.moduloParaCard), SEÇÃO \(viewModel.sessaoParaCard)"
                     Text(location)
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(.black)
