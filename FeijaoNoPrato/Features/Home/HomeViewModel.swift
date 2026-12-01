@@ -52,8 +52,23 @@ final class HomeViewModel: ObservableObject {
     // MARK: - Computed card display
     // Android: CustomCardView uses getModuloVisualQuestionarioFromPrefs / getSessaoVisualQuestionarioFromPrefs
     // iOS: moduloAtual/sessaoAtual are never written — use moduloVisual/sessaoVisual (set by ScreenSectionViewModel)
-    private var moduloCard: Int { moduloVisual > 0 ? moduloVisual : 1 }
-    private var sessaoCard: Int { sessaoVisual > 0 ? sessaoVisual : 1 }
+    private var maxModulo: Int { sectionItems.map { $0.moduleIndex }.max() ?? 1 }
+
+    // If moduloVisual > maxModulo (user finished all modules), clamp to last real module at 100%
+    private var moduloCard: Int {
+        let raw = moduloVisual > 0 ? moduloVisual : 1
+        return min(raw, maxModulo)
+    }
+
+    private var sessaoCard: Int {
+        let raw = sessaoVisual > 0 ? sessaoVisual : 1
+        // If we clamped moduloCard, the user finished everything → show last session of last module
+        let clamped = moduloVisual > maxModulo
+        if clamped {
+            return sectionItems.first(where: { $0.moduleIndex == moduloCard })?.totalSectionsInModule ?? 1
+        }
+        return raw
+    }
 
     var sessaoTotal: Int {
         sectionItems.first(where: { $0.moduleIndex == moduloCard })?.totalSectionsInModule ?? 0
@@ -61,26 +76,26 @@ final class HomeViewModel: ObservableObject {
 
     var sessaoPosicao: Float {
         guard sessaoTotal > 0 else { return 0 }
-        return Float(sessaoCard) / Float(sessaoTotal)
+        return min(1.0, Float(sessaoCard) / Float(sessaoTotal))
     }
 
     var nivelExibicao: String {
         let secao = sectionItems.first(where: {
-            $0.moduleIndex == moduloCard && $0.sessaoDaVez == sessaoCard
+            $0.moduleIndex == moduloCard && $0.sessaoDaVez == min(sessaoCard, sessaoTotal)
         })
         return secao?.section.nivel ?? nivelSalvo
     }
 
     var currentSectionTitle: String {
         let secao = sectionItems.first(where: {
-            $0.moduleIndex == moduloCard && $0.sessaoDaVez == sessaoCard
+            $0.moduleIndex == moduloCard && $0.sessaoDaVez == min(sessaoCard, sessaoTotal)
         })
         return secao?.section.title ?? titleSalvo
     }
 
     // Exposed for ProgressCardView label
     var moduloParaCard: Int { moduloCard }
-    var sessaoParaCard: Int { sessaoCard }
+    var sessaoParaCard: Int { min(sessaoCard, max(1, sessaoTotal)) }
 
     // MARK: - Private
     private let dataSource = LocalLevelsDataSource()
