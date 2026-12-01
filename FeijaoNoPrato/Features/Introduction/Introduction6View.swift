@@ -9,14 +9,17 @@ struct Introduction6View: View {
 
     let initialScreen: Int
     var navigate: (AppRoute) -> Void
+    // Android screenNumber==1000: dismiss back to caller instead of advancing to introduction7
+    var dismissAfterConfirm: (() -> Void)?
 
     @State private var screenNumber: Int
 
     private let totalScreens = 2
 
-    init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void) {
+    init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void, dismissAfterConfirm: (() -> Void)? = nil) {
         self.initialScreen = initialScreen
         self.navigate = navigate
+        self.dismissAfterConfirm = dismissAfterConfirm
         _screenNumber = State(initialValue: initialScreen)
     }
 
@@ -90,7 +93,11 @@ struct Introduction6View: View {
 
         case 2:
             // Android: Introduction_6_2 — food frequency questionnaire
-            Intro6QuestionnaireView(onConfirm: { navigate(.introduction7(screen: 1)) })
+            // dismissAfterConfirm set → screenNumber==1000 path: return to caller
+            Intro6QuestionnaireView(onConfirm: {
+                if let dismiss = dismissAfterConfirm { dismiss() }
+                else { navigate(.introduction7(screen: 1)) }
+            })
 
         default:
             EmptyView()
