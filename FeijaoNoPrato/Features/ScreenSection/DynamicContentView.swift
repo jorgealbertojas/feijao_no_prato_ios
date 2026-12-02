@@ -1221,10 +1221,8 @@ private struct ReadinessToChangesSlider: View {
                 .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 16)
-        .onAppear {
-            // Auto-enable CONFIRMAR: slider always counts as answered
-            onReady("slider_answered")
-        }
+        .onAppear { onReady(String(stageIndex)) }
+        .onChange(of: value) { _ in onReady(String(stageIndex)) }
     }
 }
 
@@ -1289,7 +1287,8 @@ private struct ReadinessToChangesSliderQuest: View {
             Spacer().frame(height: 16)
         }
         .padding(.horizontal, 16)
-        .onAppear { onReady("slider_answered") }
+        .onAppear { onReady(String(stageIndex)) }
+        .onChange(of: value) { _ in onReady(String(stageIndex)) }
     }
 }
 

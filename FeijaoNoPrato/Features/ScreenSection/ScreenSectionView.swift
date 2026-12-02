@@ -85,18 +85,24 @@ struct ScreenSectionView: View {
                 isCorrect: viewModel.feedbackIsCorrect,
                 feedbackText: viewModel.feedbackText,
                 onContinue: {
-                    // Award [FIXANDO] points when answer is correct, mirroring Android ScreenSection.kt
-                    if viewModel.feedbackIsCorrect,
-                       let page = viewModel.currentPage,
-                       let pergunta = page.itens?.first(where: { $0.tipo == "Pergunta" }),
-                       pergunta.personalizacao == "[FIXANDO]" {
-                        let ref = "\(viewModel.sessaoAtual + 1)_\(viewModel.currentPageIndex)"
-                        gamificacaoViewModel.adicionarPontos(
-                            modulo_numero: String(viewModel.moduloAtual),
-                            modulo: "0",
-                            atividade: "[FIXANDO]",
-                            referenciaUnica: ref
-                        )
+                    if let page = viewModel.currentPage,
+                       let pergunta = page.itens?.first(where: { $0.tipo == "Pergunta" }) {
+                        // Award [FIXANDO] points when answer is correct, mirroring Android ScreenSection.kt
+                        if viewModel.feedbackIsCorrect, pergunta.personalizacao == "[FIXANDO]" {
+                            let ref = "\(viewModel.sessaoAtual + 1)_\(viewModel.currentPageIndex)"
+                            gamificacaoViewModel.adicionarPontos(
+                                modulo_numero: String(viewModel.moduloAtual),
+                                modulo: "0",
+                                atividade: "[FIXANDO]",
+                                referenciaUnica: ref
+                            )
+                        }
+                        // Save readiness-to-change slider value ([SELECT_SLIDER_NUMBER] only).
+                        if pergunta.personalizacao == "[SELECT_SLIDER_NUMBER]",
+                           let selectedStr = viewModel.selectedOption,
+                           let valor = Int(selectedStr) {
+                            gamificacaoViewModel.salvarReadinessToChange(valor: valor)
+                        }
                     }
                     viewModel.dismissFeedbackAndAdvance()
                 }

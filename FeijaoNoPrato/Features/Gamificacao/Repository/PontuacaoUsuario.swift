@@ -13,6 +13,7 @@ struct PontuacaoUsuario: Codable {
     var historico: [PontoAtividade] = []
     var atividadesPontuadasUnicas: [String] = []
     var historicoPontuacaoAlimentacao: [Int] = []
+    var historicoReadinessToChange: [Int] = []
 
     var saldo: Int { totalAcumulado - totalConsumido }
 }

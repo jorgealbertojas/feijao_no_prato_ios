@@ -34,6 +34,7 @@ final class AppPreferences {
         case totalCamera = "app_total_camera"
         case alimentacaoScores = "app_alimentacao_scores"
         case rescuedItems = "app_rescued_items"
+        case readinessHistory = "app_readiness_history"
     }
 
     var userName: String? {
@@ -191,6 +192,11 @@ final class AppPreferences {
     var rescuedItems: [Int] {
         get { defaults.array(forKey: Key.rescuedItems.rawValue) as? [Int] ?? [] }
         set { defaults.set(newValue, forKey: Key.rescuedItems.rawValue) }
+    }
+
+    var readinessToChangeHistory: [Int] {
+        get { defaults.array(forKey: Key.readinessHistory.rawValue) as? [Int] ?? [] }
+        set { defaults.set(newValue, forKey: Key.readinessHistory.rawValue) }
     }
 
     func saveUserProgress(currentModule: Int, currentSection: Int) {

@@ -12,6 +12,7 @@ struct PontuacaoState: Equatable {
     var ultimoSessao: Int = 0
     var quantidadeIA: Int = 0
     var historicoPontuacaoAlimentacao: [Int] = []
+    var historicoReadinessToChange: [Int] = []
 
     var saldo: Int { totalAcumulado - totalConsumido }
 }
@@ -48,6 +49,7 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.ultimoSessao   = p.ultimoSessao
         pontuacao.quantidadeIA   = p.quantidadeIA
         pontuacao.historicoPontuacaoAlimentacao = p.historicoPontuacaoAlimentacao
+        pontuacao.historicoReadinessToChange = p.historicoReadinessToChange
         rescuedItems             = p.list_rescue
     }
 
@@ -61,6 +63,7 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.ultimoSessao   = p.ultimoSessao
         pontuacao.quantidadeIA   = p.quantidadeIA
         pontuacao.historicoPontuacaoAlimentacao = p.historicoPontuacaoAlimentacao
+        pontuacao.historicoReadinessToChange = p.historicoReadinessToChange
         rescuedItems             = p.list_rescue
         historico                = p.historico.sorted { $0.data > $1.data }
         pontuacao.isLoading = false
@@ -188,6 +191,17 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.quantidadeIA -= 1
         guard let repository else { return }
         Task { await repository.deduzirQuantidadeIA() }
+    }
+
+    // Mirrors Android GamificacaoViewModel.salvarReadinessToChange
+    func salvarReadinessToChange(valor: Int) {
+        guard let repository else { return }
+        // Skip if same value as the most recent entry (mirrors Android guard).
+        guard pontuacao.historicoReadinessToChange.first != valor else { return }
+        Task {
+            await repository.salvarReadinessToChange(valor: valor)
+            pontuacao.historicoReadinessToChange = repository.cachedPontuacao().historicoReadinessToChange
+        }
     }
 
     // Mirrors Android GamificacaoViewModel.salvarPontuacaoAlimentacao
