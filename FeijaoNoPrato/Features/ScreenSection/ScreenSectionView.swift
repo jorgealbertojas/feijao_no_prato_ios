@@ -61,11 +61,18 @@ struct ScreenSectionView: View {
             }
         }
         .onChange(of: viewModel.currentPageIndex) { _ in
+            let sessao = viewModel.sessaoAtual + 1  // 1-based
+            let modulo = viewModel.moduloAtual
             // Grant 10 IA credits when the user navigates to the last page of M8.S7.
-            guard viewModel.isLastPage, viewModel.totalPages > 0 else { return }
-            gamificacaoViewModel.adicionarBonusIAAoConcluirSessao(
-                modulo: viewModel.moduloAtual,
-                sessao: viewModel.sessaoAtual + 1
+            if viewModel.isLastPage, viewModel.totalPages > 0 {
+                gamificacaoViewModel.adicionarBonusIAAoConcluirSessao(modulo: modulo, sessao: sessao)
+            }
+            // Grant 30 feijões ([FOTOS]) at the penultimate page of Sessão 7 (any module).
+            gamificacaoViewModel.adicionarFeijoesDoDesafio(
+                modulo: modulo,
+                sessao: sessao,
+                paginaAtual: viewModel.currentPageIndex,
+                totalDePaginas: viewModel.totalPages
             )
         }
         .alert("Parabéns!", isPresented: $viewModel.sessionConcluded) {
@@ -136,6 +143,13 @@ struct ScreenSectionView: View {
                                         .components(separatedBy: "]").first ?? ""
                                     navigate(.resourcesFiltered(categoria: categoria))
                                 } else if personalizacao.contains("[OPEN_IA]") {
+                                    // Mirrors Android adicionarFeijoesDoDesafioAoAnexar:
+                                    // grant desafio feijões early for photo-challenge modules (1, 2, 7) in Sessão 7.
+                                    if viewModel.sessaoAtual + 1 == 7 {
+                                        gamificacaoViewModel.adicionarFeijoesDoDesafioAoAnexar(
+                                            modulo: viewModel.moduloAtual
+                                        )
+                                    }
                                     navigate(.food)
                                 } else if personalizacao.contains("[OPEN_QUESTION2]") {
                                     // Android: INTRODUCTION_6_2_NEW → questionnaire that returns to caller

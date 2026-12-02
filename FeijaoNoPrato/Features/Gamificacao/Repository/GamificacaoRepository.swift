@@ -306,6 +306,15 @@ final class GamificacaoRepository {
 
     func getQuantidadeIA() -> Int { livePontuacao.quantidadeIA }
 
+    // Mirrors Android AppPreferences.jaRecebeuFeijoesDoDesafio / marcarFeijoesDoDesafioRecebidos
+    func jaRecebeuFeijoesDoDesafio(_ modulo: Int) -> Bool {
+        appPreferences.jaRecebeuFeijoesDoDesafio(modulo)
+    }
+
+    func marcarFeijoesDoDesafioRecebidos(_ modulo: Int) {
+        appPreferences.marcarFeijoesDoDesafioRecebidos(modulo)
+    }
+
     // Mirrors Android GamificacaoViewModel.adicionarBonusIAAoConcluirSessao +
     // AppPreferences.jaRecebeuBonusIAFinalSessao / marcarBonusIAFinalSessaoRecebido.
     // Grants 10 IA credits when reaching the last page of M8.S7, once only.

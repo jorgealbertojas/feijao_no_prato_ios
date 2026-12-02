@@ -128,6 +128,35 @@ final class GamificacaoViewModel: ObservableObject {
         return 0
     }
 
+    // Mirrors Android GamificacaoViewModel.adicionarFeijoesDoDesafio —
+    // grants 30 feijões ([FOTOS]) when reaching the penultimate page of Sessão 7.
+    func adicionarFeijoesDoDesafio(modulo: Int, sessao: Int, paginaAtual: Int, totalDePaginas: Int) {
+        guard sessao == 7 else { return }
+        let penultima = totalDePaginas - 2
+        guard penultima >= 0, paginaAtual == penultima else { return }
+        creditarFeijoesDoDesafio(modulo: modulo)
+    }
+
+    // Mirrors Android GamificacaoViewModel.adicionarFeijoesDoDesafioAoAnexar —
+    // grants 30 feijões early when user opens IA from Sessão 7 of modules 1, 2, 7.
+    func adicionarFeijoesDoDesafioAoAnexar(modulo: Int) {
+        guard [1, 2, 7].contains(modulo) else { return }
+        creditarFeijoesDoDesafio(modulo: modulo)
+    }
+
+    private func creditarFeijoesDoDesafio(modulo: Int) {
+        guard let repository else { return }
+        guard !repository.jaRecebeuFeijoesDoDesafio(modulo) else { return }
+        // Mark before the async call to close the race window (mirrors Android GamificacaoViewModel).
+        repository.marcarFeijoesDoDesafioRecebidos(modulo)
+        adicionarPontos(
+            modulo_numero: String(modulo),
+            modulo: "0",
+            atividade: "[FOTOS]",
+            referenciaUnica: "desafio_modulo_\(modulo)"
+        )
+    }
+
     // Mirrors Android GamificacaoViewModel.adicionarBonusIAAoConcluirSessao
     func adicionarBonusIAAoConcluirSessao(modulo: Int, sessao: Int) {
         guard let repository else { return }

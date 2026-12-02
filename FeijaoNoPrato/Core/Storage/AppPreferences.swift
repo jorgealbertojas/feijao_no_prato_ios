@@ -217,6 +217,15 @@ final class AppPreferences {
         defaults.set(true, forKey: "app_bonus_ia_final_m\(modulo)_s\(sessao)")
     }
 
+    // Mirrors Android AppPreferences.jaRecebeuFeijoesDoDesafio / marcarFeijoesDoDesafioRecebidos
+    func jaRecebeuFeijoesDoDesafio(_ modulo: Int) -> Bool {
+        defaults.bool(forKey: "app_feijoes_desafio_\(modulo)")
+    }
+
+    func marcarFeijoesDoDesafioRecebidos(_ modulo: Int) {
+        defaults.set(true, forKey: "app_feijoes_desafio_\(modulo)")
+    }
+
     func clearAll() {
         Key.allCases.forEach { defaults.removeObject(forKey: $0.rawValue) }
     }
