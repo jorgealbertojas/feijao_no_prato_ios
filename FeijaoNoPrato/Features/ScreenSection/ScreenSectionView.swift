@@ -7,6 +7,7 @@ struct ScreenSectionView: View {
 
     var navigate: (AppRoute) -> Void
     var dismiss: () -> Void
+    var navigateHome: () -> Void = {}
 
     @StateObject private var viewModel = ScreenSectionViewModel()
     @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
@@ -120,7 +121,7 @@ struct ScreenSectionView: View {
                                     // Android: INTRODUCTION_6_2 → iOS introduction6(screen:2)
                                     navigate(.introduction6(screen: 2))
                                 } else if personalizacao == "[OPEN_MENU]" {
-                                    dismiss()
+                                    navigateHome()
                                 } else if personalizacao == "[NEXT_SECTION]" {
                                     dismiss()
                                 } else if personalizacao.hasPrefix("http") {

@@ -82,6 +82,14 @@ struct AppNavigation: View {
         path.append(route)
     }
 
+    // Navigate to home — mirrors Android popUpTo(HOME) { inclusive = true } + navigate(HOME)
+    // Keeps only the .home entry at path[0] (MainTabView) and discards everything above it.
+    private func navigateToHome() {
+        if path.count > 1 {
+            path.removeLast(path.count - 1)
+        }
+    }
+
     private func makeAuthViewModel() -> AuthViewModel {
         AuthViewModel(
             authRepository: appDependencies.authRepository,
@@ -171,7 +179,8 @@ struct AppNavigation: View {
         case .screenSection:
             ScreenSectionView(
                 navigate: { path.append($0) },
-                dismiss: { path.removeLast() }
+                dismiss: { path.removeLast() },
+                navigateHome: navigateToHome
             )
             .environmentObject(gamificacaoViewModel)
         case .moduleDetail:
@@ -187,7 +196,8 @@ struct AppNavigation: View {
                 .environmentObject(gamificacaoViewModel)
                 .environmentObject(appDependencies)
         case .mealAnalysis:
-            MealAnalysisView(navigate: { path.append($0) }, dismiss: { path.removeLast(path.count) })
+            // Home FAB → go back to MainTabView (same as Android [OPEN_MENU]: popUpTo HOME)
+            MealAnalysisView(navigate: { path.append($0) }, dismiss: navigateToHome)
                 .environmentObject(iaFoodViewModel)
         case .howItWorksCard:
             HowItWorksView(dismiss: { path.removeLast() })
