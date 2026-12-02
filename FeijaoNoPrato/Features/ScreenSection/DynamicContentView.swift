@@ -873,20 +873,23 @@ private struct CarrosselCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let name = item.nomeArquivo, !name.isEmpty {
-                let url = URL(string: imageBaseURL + name)
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let img): img.resizable().scaledToFill()
-                    default: Color(.systemGray5)
+            // Image area: gray background, image contained with padding (mirrors Android card)
+            ZStack {
+                Color(.systemGray5)
+                if let name = item.nomeArquivo, !name.isEmpty {
+                    let url = URL(string: imageBaseURL + name)
+                    AsyncImage(url: url) { phase in
+                        switch phase {
+                        case .success(let img):
+                            img.resizable()
+                               .scaledToFit()
+                               .padding(8)
+                        default: EmptyView()
+                        }
                     }
                 }
-                .frame(width: cardWidth, height: cardWidth * 0.65)
-                .clipped()
-            } else {
-                Color(.systemGray5)
-                    .frame(width: cardWidth, height: cardWidth * 0.65)
             }
+            .frame(width: cardWidth, height: cardWidth * 0.65)
 
             if let texto = item.texto, !texto.isEmpty {
                 Text(texto.replacingOccurrences(of: "\\n", with: "\n"))
@@ -898,7 +901,7 @@ private struct CarrosselCard: View {
             }
         }
         .frame(width: cardWidth)
-        .background(Color(.systemGray6))
+        .background(Color.white)
         .cornerRadius(10)
         .shadow(color: .black.opacity(0.06), radius: 3, x: 0, y: 2)
     }
