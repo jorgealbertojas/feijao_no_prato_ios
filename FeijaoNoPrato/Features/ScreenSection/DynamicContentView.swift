@@ -901,7 +901,7 @@ private struct CarrosselCard: View {
             }
         }
         .frame(width: cardWidth)
-        .background(Color(.systemGray6))
+        .background(Color(.systemGray5))
         .cornerRadius(10)
         .shadow(color: .black.opacity(0.06), radius: 3, x: 0, y: 2)
     }
