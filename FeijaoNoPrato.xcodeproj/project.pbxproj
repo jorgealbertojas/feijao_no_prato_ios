@@ -80,6 +80,7 @@
 		CC00000000000007 /* AppPreferencesBonusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000000000008 /* AppPreferencesBonusTests.swift */; };
 		DD00000000000001 /* FeijoesDesafioRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00000000000002 /* FeijoesDesafioRepositoryTests.swift */; };
 		EE00000000000001 /* AdicionarPontosRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000000000002 /* AdicionarPontosRepositoryTests.swift */; };
+		FF00000000000001 /* GamificacaoViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF00000000000002 /* GamificacaoViewModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -159,6 +160,7 @@
 		CC00000000000008 /* AppPreferencesBonusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferencesBonusTests.swift; sourceTree = "<group>"; };
 		DD00000000000002 /* FeijoesDesafioRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeijoesDesafioRepositoryTests.swift; sourceTree = "<group>"; };
 		EE00000000000002 /* AdicionarPontosRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdicionarPontosRepositoryTests.swift; sourceTree = "<group>"; };
+		FF00000000000002 /* GamificacaoViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamificacaoViewModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -242,6 +244,7 @@
 				CC00000000000006 /* FeijoesDesafioViewModelTests.swift */,
 				DD00000000000002 /* FeijoesDesafioRepositoryTests.swift */,
 				EE00000000000002 /* AdicionarPontosRepositoryTests.swift */,
+				FF00000000000002 /* GamificacaoViewModelTests.swift */,
 			);
 			path = Gamificacao;
 			sourceTree = "<group>";
@@ -589,6 +592,7 @@
 				CC00000000000007 /* AppPreferencesBonusTests.swift in Sources */,
 				DD00000000000001 /* FeijoesDesafioRepositoryTests.swift in Sources */,
 				EE00000000000001 /* AdicionarPontosRepositoryTests.swift in Sources */,
+				FF00000000000001 /* GamificacaoViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
