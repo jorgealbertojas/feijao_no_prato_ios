@@ -198,6 +198,16 @@ final class AppPreferences {
         sessaoAtual = currentSection
     }
 
+    // MARK: - IA bonus per module (mirrors Android AppPreferences.jaRecebeuBonusIAModulo)
+
+    func jaRecebeuBonusIAModulo(_ modulo: Int) -> Bool {
+        defaults.bool(forKey: "app_bonus_ia_modulo_\(modulo)")
+    }
+
+    func marcarBonusIAModuloRecebido(_ modulo: Int) {
+        defaults.set(true, forKey: "app_bonus_ia_modulo_\(modulo)")
+    }
+
     func clearAll() {
         Key.allCases.forEach { defaults.removeObject(forKey: $0.rawValue) }
     }

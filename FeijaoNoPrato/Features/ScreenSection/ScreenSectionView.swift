@@ -45,6 +45,16 @@ struct ScreenSectionView: View {
         }
         .navigationBarHidden(true)
         .onAppear { viewModel.load() }
+        .onChange(of: viewModel.loadState) { state in
+            // Grant 10 IA credits when entering session 1 of modules 1–8 (once per module).
+            // sessaoAtual is 0-based; Android's sessao 1 == sessaoAtual == 0.
+            if case .loaded = state {
+                gamificacaoViewModel.adicionarBonusIAAoEntrarSessao1(
+                    modulo: viewModel.moduloAtual,
+                    sessao: viewModel.sessaoAtual + 1  // convert to 1-based
+                )
+            }
+        }
         .alert("Parabéns!", isPresented: $viewModel.sessionConcluded) {
             Button("OK") { dismiss() }
         } message: {

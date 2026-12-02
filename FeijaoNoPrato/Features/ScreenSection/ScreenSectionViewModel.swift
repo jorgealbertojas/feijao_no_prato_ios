@@ -3,7 +3,7 @@
 
 import Foundation
 
-enum SectionLoadState {
+enum SectionLoadState: Equatable {
     case idle, loading, loaded, error(String)
 }
 

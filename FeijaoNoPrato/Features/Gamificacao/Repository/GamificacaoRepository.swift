@@ -306,6 +306,20 @@ final class GamificacaoRepository {
 
     func getQuantidadeIA() -> Int { livePontuacao.quantidadeIA }
 
+    // Mirrors Android GamificacaoViewModel.adicionarBonusIAAoEntrarSessao1 +
+    // AppPreferences.jaRecebeuBonusIAModulo / marcarBonusIAModuloRecebido.
+    // Grants 10 IA credits when entering session 1 of modules 1–8, once per module.
+    func adicionarBonusIAAoEntrarSessao1(modulo: Int, sessao: Int) async {
+        guard (1...8).contains(modulo), sessao == 1 else { return }
+        guard !appPreferences.jaRecebeuBonusIAModulo(modulo) else { return }
+        guard let token = authPreferences.token else { return }
+        // Mark before the async save to close the race window (mirrors Android ConcessoesEmAndamento).
+        appPreferences.marcarBonusIAModuloRecebido(modulo)
+        livePontuacao.quantidadeIA += 10
+        appPreferences.iaQuantity = livePontuacao.quantidadeIA
+        await salvar(token: token)
+    }
+
     func clearLocalData() {
         appPreferences.gamificacaoPoints = 0
         appPreferences.gamificacaoPontosConsumidos = 0
