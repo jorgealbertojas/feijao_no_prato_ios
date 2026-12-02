@@ -8,6 +8,7 @@ struct PontuacaoUsuario: Codable {
     var totalConsumido: Int = 0
     var ultimoModulo: Int = 1
     var ultimoSessao: Int = 1
+    var quantidadeIA: Int = 0
     var list_rescue: [Int] = []
     var historico: [PontoAtividade] = []
     var atividadesPontuadasUnicas: [String] = []

@@ -114,9 +114,9 @@ struct ConfirmPhotoView: View {
 
                 Spacer().frame(height: 18)
 
-                // Send button + credits badge
+                // Send button + credits badge (qty comes from server via GamificacaoViewModel)
                 ZStack(alignment: .topTrailing) {
-                    let qty = iaFoodViewModel.iaQuantity
+                    let qty = gamificacaoViewModel.pontuacao.quantidadeIA
 
                     if qty > 0 {
                         Button {
@@ -148,11 +148,11 @@ struct ConfirmPhotoView: View {
 
                     // Badge — always visible, gray when 0
                     Button { showCreditInfoAlert = true } label: {
-                        Text("\(iaFoodViewModel.iaQuantity)")
+                        Text("\(qty)")
                             .font(.system(size: 12, weight: .bold))
                             .foregroundColor(.white)
                             .frame(width: 28, height: 28)
-                            .background(iaFoodViewModel.iaQuantity > 0 ? orange : Color(.systemGray3))
+                            .background(qty > 0 ? orange : Color(.systemGray3))
                             .clipShape(Circle())
                     }
                     .offset(x: 6, y: -10)
@@ -178,8 +178,8 @@ struct ConfirmPhotoView: View {
                     repository: appDependencies.gamificacaoRepository
                 )
                 if ok {
-                    appDependencies.appPreferences.iaQuantity += 1
-                    iaFoodViewModel.reloadIAQuantity()
+                    // Mirrors Android: adicionarQuantidadeIA saves to server + updates pontuacao
+                    gamificacaoViewModel.adicionarQuantidadeIA(quantidade: 1)
                 }
             }
         } message: {

@@ -10,6 +10,7 @@ struct PontuacaoState: Equatable {
     var isLoading: Bool = false
     var ultimoModulo: Int = 0
     var ultimoSessao: Int = 0
+    var quantidadeIA: Int = 0
 
     var saldo: Int { totalAcumulado - totalConsumido }
 }
@@ -44,6 +45,7 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.totalConsumido = p.totalConsumido
         pontuacao.ultimoModulo   = p.ultimoModulo
         pontuacao.ultimoSessao   = p.ultimoSessao
+        pontuacao.quantidadeIA   = p.quantidadeIA
         rescuedItems             = p.list_rescue
     }
 
@@ -55,6 +57,7 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.totalConsumido = p.totalConsumido
         pontuacao.ultimoModulo   = p.ultimoModulo
         pontuacao.ultimoSessao   = p.ultimoSessao
+        pontuacao.quantidadeIA   = p.quantidadeIA
         rescuedItems             = p.list_rescue
         historico                = p.historico.sorted { $0.data > $1.data }
         pontuacao.isLoading = false
@@ -123,4 +126,19 @@ final class GamificacaoViewModel: ObservableObject {
     }
 
     func adicionarBonusIAAoEntrarSessao1(modulo: Int, sessao: Int) { }
+
+    // Mirrors Android GamificacaoViewModel.adicionarQuantidadeIA
+    func adicionarQuantidadeIA(quantidade: Int) {
+        pontuacao.quantidadeIA += quantidade
+        guard let repository else { return }
+        Task { await repository.adicionarQuantidadeIA(quantidade: quantidade) }
+    }
+
+    // Mirrors Android: credits are deducted after a successful IA analysis
+    func deduzirQuantidadeIA() {
+        guard pontuacao.quantidadeIA > 0 else { return }
+        pontuacao.quantidadeIA -= 1
+        guard let repository else { return }
+        Task { await repository.deduzirQuantidadeIA() }
+    }
 }

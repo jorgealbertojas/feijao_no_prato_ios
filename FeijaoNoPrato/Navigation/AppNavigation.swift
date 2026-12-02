@@ -112,6 +112,11 @@ struct AppNavigation: View {
         }
         .onAppear {
             gamificacaoViewModel.setup(repository: appDependencies.gamificacaoRepository)
+            // Wire GamificacaoViewModel.deduzirQuantidadeIA as the IA credit callback so
+            // the server is updated and pontuacao.quantidadeIA reflects the real count.
+            iaFoodViewModel.onCreditConsumed = { [weak gamificacaoViewModel] in
+                gamificacaoViewModel?.deduzirQuantidadeIA()
+            }
         }
     }
 

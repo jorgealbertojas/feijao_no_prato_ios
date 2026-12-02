@@ -47,6 +47,7 @@ final class GamificacaoRepository {
                 appPreferences.gamificacaoPoints = pontuacao.totalAcumulado
                 appPreferences.gamificacaoPontosConsumidos = pontuacao.totalConsumido
                 appPreferences.rescuedItems = pontuacao.list_rescue
+                appPreferences.iaQuantity = pontuacao.quantidadeIA
                 if pontuacao.ultimoModulo > 0 { appPreferences.ultimoModulo = pontuacao.ultimoModulo }
                 if pontuacao.ultimoSessao > 0 { appPreferences.ultimoSessao = pontuacao.ultimoSessao }
                 return pontuacao
@@ -123,6 +124,7 @@ final class GamificacaoRepository {
         dict["totalConsumido"] = String(livePontuacao.totalConsumido)
         dict["ultimoModulo"] = String(livePontuacao.ultimoModulo)
         dict["ultimoSessao"] = String(livePontuacao.ultimoSessao)
+        dict["quantidadeIA"] = String(livePontuacao.quantidadeIA)
         dict["list_rescue"] = livePontuacao.list_rescue
 
         dict["historico"] = livePontuacao.historico.map { item in
@@ -198,6 +200,7 @@ final class GamificacaoRepository {
         let totalConsumido = readInt("totalConsumido")
         let ultimoModulo   = readInt("ultimoModulo", default: 1)
         let ultimoSessao   = readInt("ultimoSessao", default: 1)
+        let quantidadeIA   = readInt("quantidadeIA")
         let listRescue     = readIntArray("list_rescue")
 
         var historico: [PontoAtividade] = []
@@ -227,6 +230,7 @@ final class GamificacaoRepository {
             totalConsumido: totalConsumido,
             ultimoModulo: ultimoModulo,
             ultimoSessao: ultimoSessao,
+            quantidadeIA: quantidadeIA,
             list_rescue: listRescue,
             historico: historico,
             atividadesPontuadasUnicas: atividadesUnicas
@@ -265,6 +269,25 @@ final class GamificacaoRepository {
             appPreferences.rescuedItems = list
         }
     }
+
+    // Mirrors Android GamificacaoRepository.adicionarQuantidadeIA
+    func adicionarQuantidadeIA(quantidade: Int) async {
+        guard let token = authPreferences.token else { return }
+        livePontuacao.quantidadeIA += quantidade
+        appPreferences.iaQuantity = livePontuacao.quantidadeIA
+        await salvar(token: token)
+    }
+
+    // Mirrors Android GamificacaoRepository.deduzirQuantidadeIA — called after successful IA analysis
+    func deduzirQuantidadeIA() async {
+        guard livePontuacao.quantidadeIA > 0 else { return }
+        guard let token = authPreferences.token else { return }
+        livePontuacao.quantidadeIA -= 1
+        appPreferences.iaQuantity = livePontuacao.quantidadeIA
+        await salvar(token: token)
+    }
+
+    func getQuantidadeIA() -> Int { livePontuacao.quantidadeIA }
 
     func clearLocalData() {
         appPreferences.gamificacaoPoints = 0

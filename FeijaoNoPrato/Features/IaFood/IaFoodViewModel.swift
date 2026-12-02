@@ -47,6 +47,10 @@ final class IaFoodViewModel: ObservableObject {
     @Published var iaQuantity: Int = 0
     @Published var historicoIA: [HistoricoImagemIA] = []
 
+    // Called after a successful IA analysis to deduct the credit on the server
+    // (set by AppNavigation to gamificacaoViewModel.deduzirQuantidadeIA)
+    var onCreditConsumed: (() -> Void)?
+
     private let prefs = AppPreferences()
     private let authPrefs = AuthPreferences()
 
@@ -140,6 +144,8 @@ final class IaFoodViewModel: ObservableObject {
         prefs.iaQuantity -= 1
         iaQuantity = prefs.iaQuantity
         prefs.totalCamera += 1
+        // Notify GamificacaoViewModel to deduct on server and update pontuacao.quantidadeIA
+        onCreditConsumed?()
     }
 
     // MARK: - Helpers
