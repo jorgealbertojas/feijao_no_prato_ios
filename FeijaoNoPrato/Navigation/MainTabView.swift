@@ -34,12 +34,11 @@ struct MainTabView: View {
 
     var navigate: (AppRoute) -> Void
     var onLogout: () -> Void
+    @Binding var selectedTab: Int
 
     @EnvironmentObject var appDependencies: AppDependencies
     @EnvironmentObject var gamificacaoViewModel: GamificacaoViewModel
     @EnvironmentObject var iaFoodViewModel: IaFoodViewModel
-
-    @State private var selectedTab = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {

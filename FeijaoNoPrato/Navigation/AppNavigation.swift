@@ -61,6 +61,7 @@ struct AppNavigation: View {
 
     @EnvironmentObject var appDependencies: AppDependencies
     @State private var path: NavigationPath
+    @State private var mainTabSelection = 0
     @StateObject private var iaFoodViewModel = IaFoodViewModel()
     @StateObject private var gamificacaoViewModel = GamificacaoViewModel()
 
@@ -83,11 +84,13 @@ struct AppNavigation: View {
     }
 
     // Navigate to home — mirrors Android popUpTo(HOME) { inclusive = true } + navigate(HOME)
-    // Keeps only the .home entry at path[0] (MainTabView) and discards everything above it.
+    // Keeps only the .home entry at path[0] (MainTabView), discards everything above it,
+    // and resets the tab selection to Início (index 0).
     private func navigateToHome() {
         if path.count > 1 {
             path.removeLast(path.count - 1)
         }
+        mainTabSelection = 0
     }
 
     private func makeAuthViewModel() -> AuthViewModel {
@@ -167,7 +170,8 @@ struct AppNavigation: View {
         case .home, .profile, .progress, .resources:
             MainTabView(
                 navigate: { path.append($0) },
-                onLogout: { path.removeLast(path.count) }
+                onLogout: { path.removeLast(path.count) },
+                selectedTab: $mainTabSelection
             )
             .environmentObject(iaFoodViewModel)
             .environmentObject(gamificacaoViewModel)
