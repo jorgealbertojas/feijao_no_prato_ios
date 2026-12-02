@@ -71,6 +71,9 @@
 		AA110000000000C0 /* FilterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA110000000000C1 /* FilterView.swift */; };
 		AA110000000000C2 /* HistoryMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA110000000000C3 /* HistoryMenuView.swift */; };
 		AA110000000000C4 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA110000000000C5 /* WebView.swift */; };
+		BB00000000000001 /* ReadinessToChangeRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000002 /* ReadinessToChangeRepositoryTests.swift */; };
+		BB00000000000003 /* ReadinessToChangeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000004 /* ReadinessToChangeViewModelTests.swift */; };
+		BB00000000000005 /* AppPreferencesReadinessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000006 /* AppPreferencesReadinessTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -140,10 +143,21 @@
 		AA110000000000C1 /* FilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterView.swift; sourceTree = "<group>"; };
 		AA110000000000C3 /* HistoryMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMenuView.swift; sourceTree = "<group>"; };
 		AA110000000000C5 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
+		BB00000000000002 /* ReadinessToChangeRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessToChangeRepositoryTests.swift; sourceTree = "<group>"; };
+		BB00000000000004 /* ReadinessToChangeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessToChangeViewModelTests.swift; sourceTree = "<group>"; };
+		BB00000000000006 /* AppPreferencesReadinessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferencesReadinessTests.swift; sourceTree = "<group>"; };
+		BB00000000000010 /* FeijaoNoPratoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FeijaoNoPratoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		AA1100000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB00000000000021 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -183,6 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				AA11000000000009 /* FeijaoNoPrato.app */,
+				BB00000000000010 /* FeijaoNoPratoTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -192,7 +207,34 @@
 			children = (
 				AA1100000000000C /* FeijaoNoPrato */,
 				AA1100000000000E /* Products */,
+				BB00000000000011 /* FeijaoNoPratoTests */,
 			);
+			sourceTree = "<group>";
+		};
+		BB00000000000011 /* FeijaoNoPratoTests */ = {
+			isa = PBXGroup;
+			children = (
+				BB00000000000012 /* Gamificacao */,
+				BB00000000000013 /* Storage */,
+			);
+			path = FeijaoNoPratoTests;
+			sourceTree = "<group>";
+		};
+		BB00000000000012 /* Gamificacao */ = {
+			isa = PBXGroup;
+			children = (
+				BB00000000000002 /* ReadinessToChangeRepositoryTests.swift */,
+				BB00000000000004 /* ReadinessToChangeViewModelTests.swift */,
+			);
+			path = Gamificacao;
+			sourceTree = "<group>";
+		};
+		BB00000000000013 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				BB00000000000006 /* AppPreferencesReadinessTests.swift */,
+			);
+			path = Storage;
 			sourceTree = "<group>";
 		};
 		AA11000000000040 /* Navigation */ = {
@@ -445,6 +487,23 @@
 			productReference = AA11000000000009 /* FeijaoNoPrato.app */;
 			productType = "com.apple.product-type.application";
 		};
+		BB00000000000022 /* FeijaoNoPratoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB00000000000032 /* Build configuration list for PBXNativeTarget "FeijaoNoPratoTests" */;
+			buildPhases = (
+				BB00000000000020 /* Sources */,
+				BB00000000000021 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BB00000000000033 /* PBXTargetDependency */,
+			);
+			name = FeijaoNoPratoTests;
+			productName = FeijaoNoPratoTests;
+			productReference = BB00000000000010 /* FeijaoNoPratoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -457,6 +516,10 @@
 				TargetAttributes = {
 					AA11000000000010 = {
 						CreatedOnToolsVersion = 15.4;
+					};
+					BB00000000000022 = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = AA11000000000010;
 					};
 				};
 			};
@@ -474,6 +537,7 @@
 			projectRoot = "";
 			targets = (
 				AA11000000000010 /* FeijaoNoPrato */,
+				BB00000000000022 /* FeijaoNoPratoTests */,
 			);
 		};
 /* End PBXProject section */
@@ -494,6 +558,16 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		BB00000000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB00000000000001 /* ReadinessToChangeRepositoryTests.swift in Sources */,
+				BB00000000000003 /* ReadinessToChangeViewModelTests.swift in Sources */,
+				BB00000000000005 /* AppPreferencesReadinessTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA11000000000012 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -561,6 +635,24 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		BB00000000000034 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA11000000000014 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA11000000000010;
+			remoteInfo = FeijaoNoPrato;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		BB00000000000033 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA11000000000010 /* FeijaoNoPrato */;
+			targetProxy = BB00000000000034 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AA11000000000016 /* Debug */ = {
@@ -727,6 +819,42 @@
 			};
 			name = Release;
 		};
+		BB00000000000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.softjads.feijaonoprato.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FeijaoNoPrato.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FeijaoNoPrato";
+			};
+			name = Debug;
+		};
+		BB00000000000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.softjads.feijaonoprato.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FeijaoNoPrato.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FeijaoNoPrato";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -735,6 +863,15 @@
 			buildConfigurations = (
 				AA11000000000018 /* Debug */,
 				AA11000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB00000000000032 /* Build configuration list for PBXNativeTarget "FeijaoNoPratoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB00000000000030 /* Debug */,
+				BB00000000000031 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
