@@ -12,6 +12,7 @@ struct PontuacaoUsuario: Codable {
     var list_rescue: [Int] = []
     var historico: [PontoAtividade] = []
     var atividadesPontuadasUnicas: [String] = []
+    var historicoPontuacaoAlimentacao: [Int] = []
 
     var saldo: Int { totalAcumulado - totalConsumido }
 }

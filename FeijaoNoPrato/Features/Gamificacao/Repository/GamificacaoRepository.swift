@@ -50,6 +50,7 @@ final class GamificacaoRepository {
                 appPreferences.iaQuantity = pontuacao.quantidadeIA
                 if pontuacao.ultimoModulo > 0 { appPreferences.ultimoModulo = pontuacao.ultimoModulo }
                 if pontuacao.ultimoSessao > 0 { appPreferences.ultimoSessao = pontuacao.ultimoSessao }
+                appPreferences.alimentacaoScores = pontuacao.historicoPontuacaoAlimentacao
                 return pontuacao
             }
         } catch {
@@ -139,6 +140,7 @@ final class GamificacaoRepository {
         }
 
         dict["atividadesPontuadasUnicas"] = livePontuacao.atividadesPontuadasUnicas
+        dict["historicoPontuacaoAlimentacao"] = livePontuacao.historicoPontuacaoAlimentacao
 
         guard let data = try? JSONSerialization.data(withJSONObject: dict),
               let str = String(data: data, encoding: .utf8) else { return "{}" }
@@ -224,6 +226,7 @@ final class GamificacaoRepository {
         }
 
         let atividadesUnicas: [String] = (obj["atividadesPontuadasUnicas"] as? [String]) ?? []
+        let historicoAlimentacao = readIntArray("historicoPontuacaoAlimentacao")
 
         let pontuacao = PontuacaoUsuario(
             totalAcumulado: totalAcumulado,
@@ -233,7 +236,8 @@ final class GamificacaoRepository {
             quantidadeIA: quantidadeIA,
             list_rescue: listRescue,
             historico: historico,
-            atividadesPontuadasUnicas: atividadesUnicas
+            atividadesPontuadasUnicas: atividadesUnicas,
+            historicoPontuacaoAlimentacao: historicoAlimentacao
         )
         return (pontuacao, obj)
     }
@@ -247,8 +251,20 @@ final class GamificacaoRepository {
             ultimoModulo: appPreferences.ultimoModulo,
             ultimoSessao: appPreferences.ultimoSessao,
             quantidadeIA: appPreferences.iaQuantity,
-            list_rescue: appPreferences.rescuedItems
+            list_rescue: appPreferences.rescuedItems,
+            historicoPontuacaoAlimentacao: appPreferences.alimentacaoScores
         )
+    }
+
+    // Mirrors Android GamificacaoRepository.salvarPontuacaoAlimentacao
+    func salvarPontuacaoAlimentacao(novaPontuacao: Int) async {
+        guard let token = authPreferences.token else { return }
+        var historico = livePontuacao.historicoPontuacaoAlimentacao
+        historico.insert(novaPontuacao, at: 0)
+        while historico.count > 3 { historico.removeLast() }
+        livePontuacao.historicoPontuacaoAlimentacao = historico
+        appPreferences.alimentacaoScores = historico
+        await salvar(token: token)
     }
 
     func addPoints(_ amount: Int) {
@@ -294,6 +310,7 @@ final class GamificacaoRepository {
         appPreferences.gamificacaoPoints = 0
         appPreferences.gamificacaoPontosConsumidos = 0
         appPreferences.rescuedItems = []
+        appPreferences.alimentacaoScores = []
         livePontuacao = PontuacaoUsuario()
         rawBackendDict = nil
     }

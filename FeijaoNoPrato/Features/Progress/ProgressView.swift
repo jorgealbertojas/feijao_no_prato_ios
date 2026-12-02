@@ -46,8 +46,8 @@ struct ProgressView_: View {
                         )
                     }
 
-                    // Alimentação history card
-                    AlimentacaoHistoryCard(scores: viewModel.alimentacaoScores)
+                    // Alimentação history card — scores come from server via GamificacaoViewModel
+                    AlimentacaoHistoryCard(scores: gamificacaoViewModel.pontuacao.historicoPontuacaoAlimentacao)
 
                     // Two cards: Seções completas + Desafios (26pt gap, no tap)
                     HStack(spacing: 26) {

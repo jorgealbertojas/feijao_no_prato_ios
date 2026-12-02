@@ -132,6 +132,7 @@ struct Introduction6View: View {
 private struct Intro6QuestionnaireView: View {
     let onConfirm: () -> Void
 
+    @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
     @State private var respostas: [Int: Int] = [:]
     @State private var showDialog = false
 
@@ -229,6 +230,7 @@ private struct Intro6QuestionnaireView: View {
             let nota = calcularNota(pontos)
             Intro6ResultSheet(nota: nota, onContinue: {
                 showDialog = false
+                gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: nota)
                 onConfirm()
             }, onCancel: {
                 showDialog = false

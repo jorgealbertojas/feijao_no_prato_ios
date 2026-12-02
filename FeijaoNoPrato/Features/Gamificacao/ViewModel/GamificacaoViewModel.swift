@@ -11,6 +11,7 @@ struct PontuacaoState: Equatable {
     var ultimoModulo: Int = 0
     var ultimoSessao: Int = 0
     var quantidadeIA: Int = 0
+    var historicoPontuacaoAlimentacao: [Int] = []
 
     var saldo: Int { totalAcumulado - totalConsumido }
 }
@@ -46,6 +47,7 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.ultimoModulo   = p.ultimoModulo
         pontuacao.ultimoSessao   = p.ultimoSessao
         pontuacao.quantidadeIA   = p.quantidadeIA
+        pontuacao.historicoPontuacaoAlimentacao = p.historicoPontuacaoAlimentacao
         rescuedItems             = p.list_rescue
     }
 
@@ -58,6 +60,7 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.ultimoModulo   = p.ultimoModulo
         pontuacao.ultimoSessao   = p.ultimoSessao
         pontuacao.quantidadeIA   = p.quantidadeIA
+        pontuacao.historicoPontuacaoAlimentacao = p.historicoPontuacaoAlimentacao
         rescuedItems             = p.list_rescue
         historico                = p.historico.sorted { $0.data > $1.data }
         pontuacao.isLoading = false
@@ -140,5 +143,14 @@ final class GamificacaoViewModel: ObservableObject {
         pontuacao.quantidadeIA -= 1
         guard let repository else { return }
         Task { await repository.deduzirQuantidadeIA() }
+    }
+
+    // Mirrors Android GamificacaoViewModel.salvarPontuacaoAlimentacao
+    func salvarPontuacaoAlimentacao(novaPontuacao: Int) {
+        guard let repository else { return }
+        Task {
+            await repository.salvarPontuacaoAlimentacao(novaPontuacao: novaPontuacao)
+            pontuacao.historicoPontuacaoAlimentacao = repository.cachedPontuacao().historicoPontuacaoAlimentacao
+        }
     }
 }

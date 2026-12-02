@@ -163,6 +163,7 @@ struct AppNavigation: View {
             Introduction5View(initialScreen: n, navigate: navigateReplacing)
         case .introduction6(let n):
             Introduction6View(initialScreen: n, navigate: navigateReplacing)
+                .environmentObject(gamificacaoViewModel)
         case .introduction6Questionnaire:
             // Android INTRODUCTION_6_2_NEW: same questionnaire but dismisses back to caller after confirm
             Introduction6View(
@@ -170,6 +171,7 @@ struct AppNavigation: View {
                 navigate: navigateReplacing,
                 dismissAfterConfirm: { path.removeLast() }
             )
+            .environmentObject(gamificacaoViewModel)
         case .introduction7(let n):
             Introduction7View(initialScreen: n, navigate: navigateReplacing)
         case .home, .profile, .progress, .resources:
