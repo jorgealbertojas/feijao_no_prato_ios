@@ -128,6 +128,15 @@ final class GamificacaoViewModel: ObservableObject {
         return 0
     }
 
+    // Mirrors Android GamificacaoViewModel.adicionarBonusIAAoConcluirSessao
+    func adicionarBonusIAAoConcluirSessao(modulo: Int, sessao: Int) {
+        guard let repository else { return }
+        Task {
+            await repository.adicionarBonusIAAoConcluirSessao(modulo: modulo, sessao: sessao)
+            pontuacao.quantidadeIA = repository.getQuantidadeIA()
+        }
+    }
+
     // Mirrors Android GamificacaoViewModel.adicionarBonusIAAoEntrarSessao1
     func adicionarBonusIAAoEntrarSessao1(modulo: Int, sessao: Int) {
         guard let repository else { return }

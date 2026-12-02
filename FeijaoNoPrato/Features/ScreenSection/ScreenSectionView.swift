@@ -46,14 +46,27 @@ struct ScreenSectionView: View {
         .navigationBarHidden(true)
         .onAppear { viewModel.load() }
         .onChange(of: viewModel.loadState) { state in
+            guard case .loaded = state else { return }
             // Grant 10 IA credits when entering session 1 of modules 1–8 (once per module).
-            // sessaoAtual is 0-based; Android's sessao 1 == sessaoAtual == 0.
-            if case .loaded = state {
-                gamificacaoViewModel.adicionarBonusIAAoEntrarSessao1(
+            gamificacaoViewModel.adicionarBonusIAAoEntrarSessao1(
+                modulo: viewModel.moduloAtual,
+                sessao: viewModel.sessaoAtual + 1  // convert to 1-based
+            )
+            // Edge case: user resumes at the last page of M8.S7 (saved index).
+            if viewModel.isLastPage && viewModel.totalPages > 0 {
+                gamificacaoViewModel.adicionarBonusIAAoConcluirSessao(
                     modulo: viewModel.moduloAtual,
-                    sessao: viewModel.sessaoAtual + 1  // convert to 1-based
+                    sessao: viewModel.sessaoAtual + 1
                 )
             }
+        }
+        .onChange(of: viewModel.currentPageIndex) { _ in
+            // Grant 10 IA credits when the user navigates to the last page of M8.S7.
+            guard viewModel.isLastPage, viewModel.totalPages > 0 else { return }
+            gamificacaoViewModel.adicionarBonusIAAoConcluirSessao(
+                modulo: viewModel.moduloAtual,
+                sessao: viewModel.sessaoAtual + 1
+            )
         }
         .alert("Parabéns!", isPresented: $viewModel.sessionConcluded) {
             Button("OK") { dismiss() }

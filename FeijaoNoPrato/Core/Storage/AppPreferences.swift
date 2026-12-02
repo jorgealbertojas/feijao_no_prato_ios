@@ -208,6 +208,15 @@ final class AppPreferences {
         defaults.set(true, forKey: "app_bonus_ia_modulo_\(modulo)")
     }
 
+    // Mirrors Android AppPreferences.jaRecebeuBonusIAFinalSessao / marcarBonusIAFinalSessaoRecebido
+    func jaRecebeuBonusIAFinalSessao(modulo: Int, sessao: Int) -> Bool {
+        defaults.bool(forKey: "app_bonus_ia_final_m\(modulo)_s\(sessao)")
+    }
+
+    func marcarBonusIAFinalSessaoRecebido(modulo: Int, sessao: Int) {
+        defaults.set(true, forKey: "app_bonus_ia_final_m\(modulo)_s\(sessao)")
+    }
+
     func clearAll() {
         Key.allCases.forEach { defaults.removeObject(forKey: $0.rawValue) }
     }
