@@ -246,6 +246,7 @@ final class GamificacaoRepository {
             totalConsumido: appPreferences.gamificacaoPontosConsumidos,
             ultimoModulo: appPreferences.ultimoModulo,
             ultimoSessao: appPreferences.ultimoSessao,
+            quantidadeIA: appPreferences.iaQuantity,
             list_rescue: appPreferences.rescuedItems
         )
     }
