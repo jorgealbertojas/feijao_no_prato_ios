@@ -74,6 +74,10 @@
 		BB00000000000001 /* ReadinessToChangeRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000002 /* ReadinessToChangeRepositoryTests.swift */; };
 		BB00000000000003 /* ReadinessToChangeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000004 /* ReadinessToChangeViewModelTests.swift */; };
 		BB00000000000005 /* AppPreferencesReadinessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000006 /* AppPreferencesReadinessTests.swift */; };
+		CC00000000000001 /* BonusIARepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000000000002 /* BonusIARepositoryTests.swift */; };
+		CC00000000000003 /* BonusIAViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000000000004 /* BonusIAViewModelTests.swift */; };
+		CC00000000000005 /* FeijoesDesafioViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000000000006 /* FeijoesDesafioViewModelTests.swift */; };
+		CC00000000000007 /* AppPreferencesBonusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000000000008 /* AppPreferencesBonusTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -147,6 +151,10 @@
 		BB00000000000004 /* ReadinessToChangeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessToChangeViewModelTests.swift; sourceTree = "<group>"; };
 		BB00000000000006 /* AppPreferencesReadinessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferencesReadinessTests.swift; sourceTree = "<group>"; };
 		BB00000000000010 /* FeijaoNoPratoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FeijaoNoPratoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC00000000000002 /* BonusIARepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonusIARepositoryTests.swift; sourceTree = "<group>"; };
+		CC00000000000004 /* BonusIAViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonusIAViewModelTests.swift; sourceTree = "<group>"; };
+		CC00000000000006 /* FeijoesDesafioViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeijoesDesafioViewModelTests.swift; sourceTree = "<group>"; };
+		CC00000000000008 /* AppPreferencesBonusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferencesBonusTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -225,6 +233,9 @@
 			children = (
 				BB00000000000002 /* ReadinessToChangeRepositoryTests.swift */,
 				BB00000000000004 /* ReadinessToChangeViewModelTests.swift */,
+				CC00000000000002 /* BonusIARepositoryTests.swift */,
+				CC00000000000004 /* BonusIAViewModelTests.swift */,
+				CC00000000000006 /* FeijoesDesafioViewModelTests.swift */,
 			);
 			path = Gamificacao;
 			sourceTree = "<group>";
@@ -233,6 +244,7 @@
 			isa = PBXGroup;
 			children = (
 				BB00000000000006 /* AppPreferencesReadinessTests.swift */,
+				CC00000000000008 /* AppPreferencesBonusTests.swift */,
 			);
 			path = Storage;
 			sourceTree = "<group>";
@@ -565,6 +577,10 @@
 				BB00000000000001 /* ReadinessToChangeRepositoryTests.swift in Sources */,
 				BB00000000000003 /* ReadinessToChangeViewModelTests.swift in Sources */,
 				BB00000000000005 /* AppPreferencesReadinessTests.swift in Sources */,
+				CC00000000000001 /* BonusIARepositoryTests.swift in Sources */,
+				CC00000000000003 /* BonusIAViewModelTests.swift in Sources */,
+				CC00000000000005 /* FeijoesDesafioViewModelTests.swift in Sources */,
+				CC00000000000007 /* AppPreferencesBonusTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
