@@ -2,6 +2,7 @@
 // Replaces ui/screens/login/LoginStartScreen.kt
 
 import SwiftUI
+import SDWebImageSwiftUI
 
 struct LoginStartView: View {
 
@@ -30,11 +31,12 @@ struct LoginStartView: View {
     private var splashView: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            // TODO: replace with GIF via SDWebImageSwiftUI
-            Image(systemName: "leaf.circle.fill")
-                .resizable()
-                .frame(width: 100, height: 100)
-                .foregroundColor(.green)
+            if let gifURL = Bundle.main.url(forResource: "icon_splash", withExtension: "gif") {
+                AnimatedImage(url: gifURL)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 100, height: 100)
+            }
         }
     }
 
