@@ -127,9 +127,10 @@ struct LoginStartView: View {
                             )
                     }
 
-                    Spacer()
+                    Spacer(minLength: 32)
                 }
                 .padding(.horizontal, 24)
+                .padding(.bottom, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.white)
