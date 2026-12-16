@@ -11,3 +11,11 @@ target 'FeijaoNoPrato' do
 
   # JSON (Codable is built-in; no extra pod needed unless you use Moya)
 end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+    end
+  end
+end
