@@ -13,7 +13,6 @@ struct IaFoodView: View {
 
     @State private var showCamera = false
     @State private var galleryItem: PhotosPickerItem? = nil
-    @State private var showHistoryMenu = false
 
     private let orange = Color(red: 0.831, green: 0.427, blue: 0.290)   // 0xFFD46D4A
     private let beige  = Color(red: 0.957, green: 0.937, blue: 0.898)   // 0xFFF4EFE5
@@ -28,7 +27,7 @@ struct IaFoodView: View {
             ScrollView {
                 VStack(alignment: .center, spacing: 0) {
 
-                    // Top bar: back button (left) + history button (right)
+                    // Top bar: back button (left only)
                     HStack {
                         if let dismiss {
                             Button(action: dismiss) {
@@ -37,18 +36,8 @@ struct IaFoodView: View {
                                     .foregroundColor(Color(red: 0.545, green: 0.494, blue: 0.365))
                                     .padding(12)
                             }
-                        } else {
-                            Spacer().frame(width: 44)
                         }
                         Spacer()
-                        Button {
-                            withAnimation { showHistoryMenu = true }
-                        } label: {
-                            Image(systemName: "line.3.horizontal")
-                                .font(.system(size: 20))
-                                .foregroundColor(gold)
-                                .padding(12)
-                        }
                     }
                     .padding(.top, 8)
 
@@ -140,14 +129,6 @@ struct IaFoodView: View {
             .padding(24)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-        }
-        .overlay {
-            if showHistoryMenu {
-                HistoryMenuView(
-                    isPresented: $showHistoryMenu,
-                    historyItems: iaFoodViewModel.historicoIA
-                )
-            }
         }
         .navigationBarHidden(true)
         .sheet(isPresented: $showCamera) {
