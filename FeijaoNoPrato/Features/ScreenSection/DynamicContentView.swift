@@ -1079,6 +1079,8 @@ private struct NutritionTipCardSelect: View {
 
 // MARK: - IngredientFlow
 // Inline wrapping flow of ingredient tokens. Tapping selects (single); selected = red text only.
+// The ";" is part of the button label so it highlights together with the item when selected.
+// The " " separator is a separate non-tappable element so it never displaces the semicolon.
 
 private struct IngredientFlow: View {
     let items: [String]
@@ -1090,22 +1092,24 @@ private struct IngredientFlow: View {
         IngredientFlowLayout(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                 let isSelected = selectedItem == item
+                // ";" is included in the button so it turns red with the item when selected
+                let label = i < items.count - 1 ? item + ";" : item
                 Button {
                     onTap(isSelected ? nil : item)
                 } label: {
-                    HStack(spacing: 0) {
-                        Text(item)
-                            .font(.system(size: 16))
-                            .underline()
-                            .foregroundColor(isSelected ? selectedRed : Color(.label))
-                        if i < items.count - 1 {
-                            Text("; ")
-                                .font(.system(size: 16))
-                                .foregroundColor(Color(.label))
-                        }
-                    }
+                    Text(label)
+                        .font(.system(size: 16))
+                        .underline()
+                        .foregroundColor(isSelected ? selectedRed : Color(.label))
                 }
                 .buttonStyle(.plain)
+
+                // " " is a separate flow element — never displaces the semicolon
+                if i < items.count - 1 {
+                    Text(" ")
+                        .font(.system(size: 16))
+                        .foregroundColor(Color(.label))
+                }
             }
         }
     }
