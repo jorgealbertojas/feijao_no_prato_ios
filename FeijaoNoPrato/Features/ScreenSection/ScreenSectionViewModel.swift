@@ -164,6 +164,20 @@ final class ScreenSectionViewModel: ObservableObject {
             return
         }
 
+        // [SELECT_DOUBLE]: matching pairs game.
+        // Android: no feedback shown — SEGUIR advances directly once all pairs are matched.
+        // selected = "[a/x][b/y]..." (order = match time); correta = same pairs in original order.
+        // Compare as sets so order doesn't matter.
+        if pergunta.personalizacao == "[SELECT_DOUBLE]" {
+            let correta = pergunta.descricaOopcaoCorreta ?? ""
+            let correctSet = Set(parsePairTokens(correta))
+            let selectedSet = Set(parsePairTokens(selected))
+            // Only advance if all pairs are matched; ignore premature SEGUIR presses.
+            guard !correctSet.isEmpty, correctSet == selectedSet else { return }
+            goNext()
+            return
+        }
+
         // [SELECT_MULT]: single selection from ingredient list — same logic as normal quiz
         if pergunta.personalizacao == "[SELECT_MULT]" {
             let selectedOpcao = opcoes.first(where: { $0.descricao == selected })
@@ -195,6 +209,16 @@ final class ScreenSectionViewModel: ObservableObject {
         if feedbackIsCorrect { tempCorrectCount += 1 }
         showFeedback = false
         goNext()
+    }
+
+    // Extracts pair tokens from "[a/x][b/y]..." → ["a/x", "b/y", ...]
+    private func parsePairTokens(_ str: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: #"\[([^\]]+)\]"#) else { return [] }
+        let range = NSRange(str.startIndex..., in: str)
+        return regex.matches(in: str, range: range).compactMap { match in
+            guard let r = Range(match.range(at: 1), in: str) else { return nil }
+            return String(str[r]).trimmingCharacters(in: .whitespaces)
+        }
     }
 
     // MARK: - Completion

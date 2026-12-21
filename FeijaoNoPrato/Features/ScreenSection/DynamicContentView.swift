@@ -310,6 +310,8 @@ private struct SelectPairsMatchView: View {
     @State private var selectedLeftId: Int? = nil
     @State private var selectedRightId: Int? = nil
     @State private var matchedTokens: [String] = []
+    // Android: resolveJob?.cancel() — cancellable task replaces DispatchQueue.asyncAfter
+    @State private var resolveTask: Task<Void, Never>? = nil
 
     private func parsePairs() -> [(left: String, right: String)] {
         guard !descricaOopcaoCorreta.isEmpty,
@@ -362,10 +364,16 @@ private struct SelectPairsMatchView: View {
 
     private func handleLeftTap(_ item: PairChipItem) {
         guard item.state != .disabled else { return }
+        // Android: resolveJob?.cancel() — cancel pending wrong/correct animation
+        resolveTask?.cancel()
         if selectedLeftId == item.id {
             updateLeft(item.id, .normal); selectedLeftId = nil; return
         }
-        if let prev = selectedLeftId { updateLeft(prev, .normal) }
+        if let prev = selectedLeftId {
+            if leftItems.first(where: { $0.id == prev })?.state == .selected {
+                updateLeft(prev, .normal)
+            }
+        }
         selectedLeftId = item.id
         updateLeft(item.id, .selected)
         tryResolve()
@@ -373,10 +381,15 @@ private struct SelectPairsMatchView: View {
 
     private func handleRightTap(_ item: PairChipItem) {
         guard item.state != .disabled else { return }
+        resolveTask?.cancel()
         if selectedRightId == item.id {
             updateRight(item.id, .normal); selectedRightId = nil; return
         }
-        if let prev = selectedRightId { updateRight(prev, .normal) }
+        if let prev = selectedRightId {
+            if rightItems.first(where: { $0.id == prev })?.state == .selected {
+                updateRight(prev, .normal)
+            }
+        }
         selectedRightId = item.id
         updateRight(item.id, .selected)
         tryResolve()
@@ -389,29 +402,31 @@ private struct SelectPairsMatchView: View {
 
         let isCorrect = left.correctMatchId == right.correctMatchId
 
-        if isCorrect {
-            updateLeft(lId, .correct)
-            updateRight(rId, .correct)
-            let token = "\(left.text)/\(right.text)"
-            if !matchedTokens.contains(token) { matchedTokens.append(token) }
-            let formatted = matchedTokens.map { "[\($0)]" }.joined()
-            onOptionSelected(formatted)
+        resolveTask?.cancel()
+        resolveTask = Task { @MainActor in
+            if isCorrect {
+                updateLeft(lId, .correct)
+                updateRight(rId, .correct)
+                let token = "\(left.text)/\(right.text)"
+                if !matchedTokens.contains(token) { matchedTokens.append(token) }
+                let formatted = matchedTokens.map { "[\($0)]" }.joined()
+                onOptionSelected(formatted)
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                guard !Task.isCancelled else { return }
                 updateLeft(lId, .disabled)
                 updateRight(rId, .disabled)
-                selectedLeftId = nil
-                selectedRightId = nil
-            }
-        } else {
-            updateLeft(lId, .wrong)
-            updateRight(rId, .wrong)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            } else {
+                updateLeft(lId, .wrong)
+                updateRight(rId, .wrong)
+
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard !Task.isCancelled else { return }
                 updateLeft(lId, .normal)
                 updateRight(rId, .normal)
-                selectedLeftId = nil
-                selectedRightId = nil
             }
+            selectedLeftId = nil
+            selectedRightId = nil
         }
     }
 
