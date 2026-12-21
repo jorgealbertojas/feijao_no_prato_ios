@@ -1111,43 +1111,71 @@ private struct IngredientFlow: View {
     }
 }
 
-// Custom Layout that wraps subviews like inline text
+// Custom Layout that wraps subviews like inline text.
+// Handles items wider than maxWidth (e.g. a long ingredient) by proposing
+// the available width so the item's Text wraps internally.
 private struct IngredientFlowLayout: Layout {
     var spacing: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        layout(subviews: subviews, in: proposal.replacingUnspecifiedDimensions().width).size
+        layoutDetails(subviews: subviews, in: proposal.replacingUnspecifiedDimensions().width).size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let positions = layout(subviews: subviews, in: bounds.width).positions
-        for (i, pos) in positions.enumerated() {
+        let details = layoutDetails(subviews: subviews, in: bounds.width)
+        for (i, pos) in details.positions.enumerated() {
             subviews[i].place(
                 at: CGPoint(x: pos.x + bounds.minX, y: pos.y + bounds.minY),
-                proposal: .unspecified
+                proposal: ProposedViewSize(width: details.availWidths[i], height: nil)
             )
         }
     }
 
-    private func layout(subviews: Subviews, in maxWidth: CGFloat) -> (size: CGSize, positions: [CGPoint]) {
-        var positions: [CGPoint] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
+    private struct LayoutResult {
+        var size: CGSize
+        var positions: [CGPoint]
+        var availWidths: [CGFloat]
+    }
+
+    private func layoutDetails(subviews: Subviews, in maxWidth: CGFloat) -> LayoutResult {
+        var positions:   [CGPoint] = []
+        var availWidths: [CGFloat] = []
+        var x:    CGFloat = 0
+        var y:    CGFloat = 0
         var rowH: CGFloat = 0
 
         for subview in subviews {
-            let sz = subview.sizeThatFits(.unspecified)
-            if x + sz.width > maxWidth && x > 0 {
+            let ideal = subview.sizeThatFits(.unspecified)
+
+            // If it doesn't fit on the current row (and we're not at the start), wrap to next row
+            if x > 0 && x + ideal.width > maxWidth {
                 x = 0
                 y += rowH + spacing
                 rowH = 0
             }
+
+            let avail = max(1, maxWidth - x)
             positions.append(CGPoint(x: x, y: y))
-            x += sz.width + spacing
-            rowH = max(rowH, sz.height)
+            availWidths.append(avail)
+
+            if ideal.width <= avail {
+                // Fits — advance x by ideal width
+                x += ideal.width + spacing
+                rowH = max(rowH, ideal.height)
+            } else {
+                // Wider than available even at start of row — wrap internally.
+                // Ask for wrapped height so sizeThatFits reports the right total height.
+                let wrapped = subview.sizeThatFits(ProposedViewSize(width: avail, height: nil))
+                rowH = max(rowH, wrapped.height)
+                x = maxWidth // force next item to a new row
+            }
         }
 
-        return (CGSize(width: maxWidth, height: y + rowH), positions)
+        return LayoutResult(
+            size: CGSize(width: maxWidth, height: y + rowH),
+            positions: positions,
+            availWidths: availWidths
+        )
     }
 }
 
