@@ -35,7 +35,7 @@ final class ProgressViewModel: ObservableObject {
     // MARK: - Computed
 
     var sessoesCompletas: Int {
-        guard moduloConcluido > 0 && sessaoConcluida > 0 else { return 0 }
+        guard moduloConcluido > 0 else { return 0 }
         return max(0, (moduloConcluido - 1)) * sessoesPorModulo + max(0, sessaoConcluida)
     }
 
@@ -55,8 +55,17 @@ final class ProgressViewModel: ObservableObject {
     // MARK: - Load
 
     func carregar() {
-        moduloConcluido = prefs.moduloConcluido
-        sessaoConcluida = prefs.sessaoConcluida
+        let rawModulo = prefs.moduloConcluido
+        let rawSessao = prefs.sessaoConcluida
+        // Mirror Android: when no completion recorded yet, default to current visual progress
+        if rawModulo == 0 {
+            let visualMax = prefs.moduloVisualMax
+            moduloConcluido = max(1, visualMax > 0 ? visualMax : prefs.moduloVisual)
+            sessaoConcluida = 0
+        } else {
+            moduloConcluido = rawModulo
+            sessaoConcluida = rawSessao
+        }
         moduloVisualMax = prefs.moduloVisualMax
         sessaoVisualMax = prefs.sessaoVisualMax
         totalCamera = prefs.totalCamera

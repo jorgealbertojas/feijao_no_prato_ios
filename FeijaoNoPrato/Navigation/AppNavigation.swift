@@ -84,12 +84,11 @@ struct AppNavigation: View {
     }
 
     // Navigate to home — mirrors Android popUpTo(HOME) { inclusive = true } + navigate(HOME)
-    // Keeps only the .home entry at path[0] (MainTabView), discards everything above it,
-    // and resets the tab selection to Início (index 0).
+    // Clears the entire navigation stack and pushes .home, then resets tab to Início (index 0).
+    // Works from any depth, including the intro flow where path.count == 1.
     private func navigateToHome() {
-        if path.count > 1 {
-            path.removeLast(path.count - 1)
-        }
+        path.removeLast(path.count)
+        path.append(AppRoute.home)
         mainTabSelection = 0
     }
 
