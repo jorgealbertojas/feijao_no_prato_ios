@@ -178,7 +178,11 @@ struct DynamicContentView: View {
 
         case "carrossel":
             if let subitems = item.itens, !subitems.isEmpty {
-                CarrosselView(items: subitems, imageBaseURL: imageBaseURL)
+                CarrosselView(
+                    items: subitems,
+                    imageBaseURL: imageBaseURL,
+                    isPersonalizacao: item.personalizacao == "[IMAGE_BIG]"
+                )
             }
 
         case "videoyoutube":
@@ -844,19 +848,24 @@ private struct ImageCarouselCard: View {
 }
 
 // MARK: - CarrosselView
-// Horizontal peekable carousel matching Android: 72% card width so next card peeks at right edge.
-// Each SectionItem subitem has nomeArquivo (image) + texto (caption).
+// Ports Android CarouselExample4 / CarouselCardUrl:
+//   card width = 200pt (Android 200dp), heightIn(min=200)
+//   isPersonalizacao ([IMAGE_BIG]): image 172×129, else 50×50
+//   background: carioquina_10 (#CE7257) at 10% alpha
+//   text: 18sp black bold-capable
 
 private struct CarrosselView: View {
     let items: [SectionItem]
     let imageBaseURL: String
+    let isPersonalizacao: Bool
 
     var body: some View {
-        let cardWidth = max(UIScreen.main.bounds.width * 0.72, 200)
+        let cardWidth: CGFloat = 200
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 12) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    CarrosselCard(item: item, imageBaseURL: imageBaseURL, cardWidth: cardWidth)
+                    CarrosselCard(item: item, imageBaseURL: imageBaseURL, cardWidth: cardWidth,
+                                  isPersonalizacao: isPersonalizacao)
                 }
             }
             .padding(.leading, 16)
@@ -870,40 +879,51 @@ private struct CarrosselCard: View {
     let item: SectionItem
     let imageBaseURL: String
     let cardWidth: CGFloat
+    let isPersonalizacao: Bool
+
+    // Android carioquina_10 = #CE7257 at 10% alpha
+    private let cardBg = Color(red: 0.808, green: 0.447, blue: 0.341).opacity(0.1)
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Image area: gray background, image contained with padding (mirrors Android card)
-            ZStack {
-                Color(.systemGray5)
-                if let name = item.nomeArquivo, !name.isEmpty {
-                    let url = URL(string: imageBaseURL + name)
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .success(let img):
-                            img.resizable()
-                               .scaledToFit()
-                               .padding(8)
-                        default: EmptyView()
-                        }
+        VStack(spacing: 12) {
+            if let name = item.nomeArquivo, !name.isEmpty {
+                // Android: [IMAGE_BIG] → 172×129dp, else 50×50dp; ContentScale.FillWidth
+                let imageW: CGFloat = isPersonalizacao ? 172 : 50
+                let imageH: CGFloat = isPersonalizacao ? 129 : 50
+                let encoded = name.removingPercentEncoding.flatMap {
+                    $0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+                } ?? name
+                let fullURL = name.hasPrefix("http") ? name : imageBaseURL + encoded
+                AsyncImage(url: URL(string: fullURL)) { phase in
+                    switch phase {
+                    case .success(let img):
+                        img.resizable().scaledToFill()
+                    default:
+                        Color.clear
                     }
                 }
+                .frame(width: imageW, height: imageH)
+                .clipped()
             }
-            .frame(width: cardWidth, height: cardWidth * 0.65)
 
             if let texto = item.texto, !texto.isEmpty {
-                Text(texto.replacingOccurrences(of: "\\n", with: "\n"))
-                    .font(.system(size: 14))
-                    .foregroundColor(Color(.secondaryLabel))
+                let textoTratado = texto.replacingOccurrences(of: "\\n", with: "\n")
+                let attrStr = (try? AttributedString(
+                    markdown: preprocessForMarkdown(textoTratado),
+                    options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+                )) ?? AttributedString(textoTratado)
+                Text(attrStr)
+                    .font(.system(size: 18))
+                    .foregroundColor(Color(.label))
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity)
+                    .lineSpacing(4)
             }
         }
+        .padding(16)
         .frame(width: cardWidth)
-        .background(Color(.systemGray5))
-        .cornerRadius(10)
-        .shadow(color: .black.opacity(0.06), radius: 3, x: 0, y: 2)
+        .frame(minHeight: 200)
+        .background(cardBg)
     }
 }
 
