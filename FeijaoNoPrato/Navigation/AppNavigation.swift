@@ -173,7 +173,13 @@ struct AppNavigation: View {
             )
             .environmentObject(gamificacaoViewModel)
         case .introduction7(let n):
-            Introduction7View(initialScreen: n, navigate: navigateReplacing)
+            Introduction7View(initialScreen: n, navigate: { route in
+                if case .home = route {
+                    navigateToHome()
+                } else {
+                    navigateReplacing(route)
+                }
+            })
         case .home, .profile, .progress, .resources:
             MainTabView(
                 navigate: { path.append($0) },
