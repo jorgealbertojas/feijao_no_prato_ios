@@ -1048,7 +1048,11 @@ private struct NutritionTipCardSelect: View {
     private let selectedRed = Color(red: 0.776, green: 0.294, blue: 0.306)
 
     private var ingredients: [String] {
-        opcoes.compactMap { $0.descricao }.filter { !$0.isEmpty }
+        opcoes
+            .compactMap { $0.descricao }
+            .flatMap { $0.components(separatedBy: ";") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
     }
 
     var body: some View {
