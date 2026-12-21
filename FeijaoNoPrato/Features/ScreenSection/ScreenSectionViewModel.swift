@@ -178,6 +178,14 @@ final class ScreenSectionViewModel: ObservableObject {
             return
         }
 
+        // ehMultiplaEscolha: goal-setting questions — no right/wrong, advance with positive feedback
+        if pergunta.ehMultiplaEscolha == true && pergunta.personalizacao != "[SELECT_MULT]" {
+            feedbackIsCorrect = true
+            feedbackText = pergunta.textoFeedbackPositivo ?? "Ótimo! Continue assim."
+            showFeedback = true
+            return
+        }
+
         // [SELECT_MULT]: single selection from ingredient list — same logic as normal quiz
         if pergunta.personalizacao == "[SELECT_MULT]" {
             let selectedOpcao = opcoes.first(where: { $0.descricao == selected })

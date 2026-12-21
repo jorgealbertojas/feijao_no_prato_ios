@@ -206,6 +206,13 @@ struct DynamicContentView: View {
                     opcoes: opcoes,
                     onSelectionChanged: onOptionSelected
                 )
+            } else if item.ehMultiplaEscolha == true, let opcoes = item.opcoes, !opcoes.isEmpty {
+                // ehMultiplaEscolha: multi-select with optional inline text fields
+                // Android: selectMultipleOptionItem — skip [TEXTO] descricao, allow up to maxSelections
+                SelectMultipleOptionView(
+                    opcoes: opcoes,
+                    onSelectionChanged: onOptionSelected
+                )
             } else if let opcoes = item.opcoes, !opcoes.isEmpty {
                 // Android: if (option.descricao != "[TEXTO]") — skip [TEXTO] options in non-SELECT_MULT mode
                 let opcoesFiltradas = opcoes.filter { ($0.descricao ?? "") != "[TEXTO]" }
@@ -994,6 +1001,146 @@ private struct YoutubePreviewButton: View {
         }
         .buttonStyle(.plain)
         .padding(.vertical, 4)
+    }
+}
+
+// MARK: - SelectMultipleOptionView
+// Ports selectMultipleOptionItem.kt: multi-select options (ehMultiplaEscolha == true, not [SELECT_MULT]).
+// maxSelections = number extracted from "[TEXTO_N]" in any option's textoFeedbackNegativo.
+// Options with descricao == "[TEXTO]" are skipped (Android behavior).
+// When an option is selected and its textoFeedbackNegativo contains "[TEXTO_", an inline text
+// field appears inside it. Reports pipe-joined valid descriptions via onSelectionChanged.
+
+private struct SelectMultipleOptionView: View {
+    let opcoes: [SectionOption]
+    let onSelectionChanged: (String) -> Void
+
+    @State private var selectedDescriptions: [String] = []
+    @State private var textInputs: [String: String] = [:]
+
+    private let selectedColor = Color(red: 0.776, green: 0.294, blue: 0.306)
+    private let optionBg = Color(red: 0.973, green: 0.969, blue: 0.953)
+
+    private var maxSelections: Int? {
+        for opcao in opcoes {
+            let neg = opcao.textoFeedbackNegativo ?? ""
+            if let match = neg.range(of: #"\[TEXTO_(\d+)\]"#, options: .regularExpression) {
+                let token = String(neg[match])
+                let digits = token.filter { $0.isNumber }
+                if let n = Int(digits), n > 0 { return n }
+            }
+        }
+        return nil
+    }
+
+    private func needsTextField(_ opcao: SectionOption) -> Bool {
+        (opcao.textoFeedbackNegativo ?? "").contains("[TEXTO_")
+    }
+
+    private func buildJoinedSelection() -> String {
+        let valid = selectedDescriptions.filter { desc in
+            if let opcao = opcoes.first(where: { $0.descricao == desc }), needsTextField(opcao) {
+                let text = textInputs[desc] ?? ""
+                return !text.trimmingCharacters(in: .whitespaces).isEmpty
+            }
+            return true
+        }
+        return valid.joined(separator: "|")
+    }
+
+    private func toggle(_ opcao: SectionOption) {
+        let desc = opcao.descricao ?? ""
+        if selectedDescriptions.contains(desc) {
+            selectedDescriptions.removeAll { $0 == desc }
+        } else if let max = maxSelections, selectedDescriptions.count >= max {
+            return
+        } else {
+            selectedDescriptions.append(desc)
+            // Preserve original order
+            let order = opcoes.compactMap { $0.descricao }
+            selectedDescriptions.sort { a, b in
+                (order.firstIndex(of: a) ?? 0) < (order.firstIndex(of: b) ?? 0)
+            }
+        }
+        onSelectionChanged(buildJoinedSelection())
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(Array(opcoes.enumerated()), id: \.offset) { _, opcao in
+                if (opcao.descricao ?? "") != "[TEXTO]" {
+                    MultiOptionRow(
+                        opcao: opcao,
+                        isSelected: selectedDescriptions.contains(opcao.descricao ?? ""),
+                        textInput: Binding(
+                            get: { textInputs[opcao.descricao ?? ""] ?? "" },
+                            set: { newVal in
+                                textInputs[opcao.descricao ?? ""] = newVal
+                                onSelectionChanged(buildJoinedSelection())
+                            }
+                        ),
+                        needsTextField: needsTextField(opcao),
+                        selectedColor: selectedColor,
+                        optionBg: optionBg,
+                        onTap: { toggle(opcao) }
+                    )
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+// Separate sub-view so the Binding is stable and TextField focus works correctly.
+private struct MultiOptionRow: View {
+    let opcao: SectionOption
+    let isSelected: Bool
+    @Binding var textInput: String
+    let needsTextField: Bool
+    let selectedColor: Color
+    let optionBg: Color
+    let onTap: () -> Void
+
+    var body: some View {
+        let label = opcao.descricao ?? ""
+        let attrLabel = (try? AttributedString(
+            markdown: preprocessForMarkdown(label),
+            options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        )) ?? AttributedString(label)
+
+        VStack(alignment: .leading, spacing: 0) {
+            // Tap target: only the label row (not the inline text field)
+            Text(attrLabel)
+                .font(.system(size: 17))
+                .foregroundColor(isSelected ? selectedColor : Color(.label))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, (isSelected && needsTextField) ? 8 : 12)
+                .contentShape(Rectangle())
+                .onTapGesture { onTap() }
+
+            // Inline text field when selected and option needs typed input
+            if isSelected && needsTextField {
+                TextField("Digite sua resposta", text: $textInput)
+                    .font(.system(size: 16))
+                    .foregroundColor(selectedColor)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(Color(.systemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(selectedColor, lineWidth: 1))
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 10)
+            }
+        }
+        .background(optionBg)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(isSelected ? selectedColor : Color.clear, lineWidth: 2)
+        )
     }
 }
 
