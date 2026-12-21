@@ -273,6 +273,7 @@ final class HomeViewModel: ObservableObject {
                 sessaoJaPercorridaSemBloqueio ||
                 desbloqueioEspecialFinal ||
                 jaFoiConcluidaVisualmente ||
+                jaFoiAlcancadaVisualmente ||
                 deveFicarAmarela ||
                 isSessaoEmAndamento ||
                 (sessaoVisualAtualFoiFinalizada && item.globalIndex == min(iPosicaoAtual + 1, sectionItems.count)) ||
@@ -303,7 +304,7 @@ final class HomeViewModel: ObservableObject {
                 } else {
                     imageState = .available
                 }
-            } else if statusAtual == .liberado || jaFoiConcluidaVisualmente || deveFicarAmarela || isPosicaoVisualAtual || isSessaoEmAndamento {
+            } else if statusAtual == .liberado || jaFoiConcluidaVisualmente || jaFoiAlcancadaVisualmente || deveFicarAmarela || isPosicaoVisualAtual || isSessaoEmAndamento {
                 if sessaoAtualFoiFinalizadaVisualmente ||
                     (jaFoiConcluidaVisualmente && statusAtual == .sessaoConcluida) ||
                     (item.globalIndex < iOndeEstou && !existeEmAndamento) {
