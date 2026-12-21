@@ -33,9 +33,9 @@ struct Introduction6View: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                // Hide nav footer when questionnaire is opened standalone from ScreenSection:
-                // initialScreen==2 ([OPEN_QUESTION]) or dismissAfterConfirm set ([OPEN_QUESTION2])
-                if initialScreen < 2 && dismissAfterConfirm == nil {
+                // Hide nav footer on questionnaire screen (screenNumber==2) and when
+                // opened standalone from ScreenSection (initialScreen==2 or dismissAfterConfirm set)
+                if screenNumber < 2 && initialScreen < 2 && dismissAfterConfirm == nil {
                     IntroductionFooterCard(isTransparent: true) {
                         IntroductionNavRow(
                             total: totalScreens, current: screenNumber,
