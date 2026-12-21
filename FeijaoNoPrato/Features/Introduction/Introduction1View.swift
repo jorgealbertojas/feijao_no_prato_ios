@@ -1,6 +1,6 @@
 // Introduction1View.swift
-// 3 screens: welcome → nutrition → balloon "O que importa é Feijão no Prato!"
-// Mirrors ScreenIntroduction_1.kt (screens 3, 4 and 6 removed per product update)
+// 3 screens: welcome → nutrition → Feijuca
+// Mirrors ScreenIntroduction_1.kt (screens 3, 5 and 6 removed per product update; screen 5 moved to Intro2)
 
 import SwiftUI
 
@@ -71,18 +71,19 @@ struct Introduction1View: View {
             }
 
         case 3:
-            // Android: Introduction_1_55 — speech balloon card, same layout as case 3
+            // Android: Introduction_1_4 — speech balloon card + icon_c3 character (300dp)
             VStack(spacing: 0) {
-                VStack(spacing: 10) {
-                    Text("Provavelmente eu já te acompanho muitos dias à mesa. Pode ser preto, branco, marrom, vermelho…")
+                VStack(spacing: 6) {
+                    Text("Oi, prazer,\neu sou o Feijuca!")
+                        .font(.system(size: 28, weight: .bold))
+                        .multilineTextAlignment(.center)
+                        // Android primary_200 = #9E472E
+                        .foregroundColor(Color(red: 0.620, green: 0.278, blue: 0.180))
+                        .lineSpacing(4)
+                    Text("É sempre bom ter uma\ncompanhia na trilha.")
                         .font(.system(size: 18))
                         .multilineTextAlignment(.center)
                         .foregroundColor(.black)
-                        .lineSpacing(4)
-                    Text("O que importa é\nFeijão no Prato!")
-                        .font(.system(size: 24, weight: .bold))
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(Color(red: 0.2, green: 0.2, blue: 0.2))
                         .lineSpacing(4)
                 }
                 .padding(.horizontal, 24)
