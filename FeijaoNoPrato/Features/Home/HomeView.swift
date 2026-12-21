@@ -105,7 +105,7 @@ struct ProgressCardView: View {
 
                     let location = "\(viewModel.nivelExibicao), MÓD. \(viewModel.moduloParaCard), SEÇÃO \(viewModel.sessaoParaCard)"
                     Text(location)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(.black)
                         .lineLimit(2)
                         .lineSpacing(0)
@@ -113,7 +113,7 @@ struct ProgressCardView: View {
                 .padding(.bottom, 5)
 
                 Text(viewModel.currentSectionTitle)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: 22, weight: .bold))
                     .foregroundColor(.black)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -257,7 +257,7 @@ struct TrailNodeRow: View {
                         .foregroundColor(.brandOrange)
                         .font(.system(size: 14))
                     Text("Onde estou")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(.black)
                 }
                 Text(item.sectionItem.section.name)
@@ -342,7 +342,7 @@ struct TrailDividerView: View {
         if !label.isEmpty {
             VStack(alignment: .center, spacing: 12) {
                 Text(label)
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(Color(white: 0.45))
                     .frame(maxWidth: .infinity, alignment: .center)
 
@@ -353,7 +353,7 @@ struct TrailDividerView: View {
                         .frame(maxWidth: .infinity)
 
                     Text("Módulo \(moduleNumber)")
-                        .font(.system(size: 11))
+                        .font(.system(size: 13))
                         .foregroundColor(Color(white: 0.5))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -403,16 +403,16 @@ struct SectionDialogSheet: View {
 
             VStack(spacing: 6) {
                 Text(section.section.name.uppercased())
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(.brandOrange)
 
                 Text(section.section.title)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: 22, weight: .bold))
                     .multilineTextAlignment(.center)
                     .foregroundColor(Color(red: 0.15, green: 0.15, blue: 0.18))
 
                 Text(subTitleText)
-                    .font(.system(size: 14))
+                    .font(.system(size: 16))
                     .foregroundColor(Color(white: 0.5))
                     .padding(.top, 2)
             }
@@ -420,7 +420,7 @@ struct SectionDialogSheet: View {
 
             if !section.section.body.isEmpty {
                 Text(section.section.body)
-                    .font(.system(size: 15))
+                    .font(.system(size: 16))
                     .multilineTextAlignment(.center)
                     .foregroundColor(Color(white: 0.4))
                     .padding(.horizontal, 24)
@@ -447,7 +447,7 @@ struct SectionDialogSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            .font(.system(size: 15, weight: .semibold))
+            .font(.system(size: 16, weight: .semibold))
             .padding(.horizontal, 20)
 
             Spacer()
