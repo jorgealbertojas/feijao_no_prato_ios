@@ -1,9 +1,8 @@
 // Introduction7View.swift
-// 4 screens — mirrors ScreenIntroduction_7.kt
+// 3 screens — mirrors ScreenIntroduction_7.kt (screen 3 "Começamos com um desafio" removed per product update)
 // Screen 1: balloon card "Ótimo!" + icon_e1 (250dp)
 // Screen 2: icon_logo (160dp) + notification config
-// Screen 3: icon_intro_fb + 5-day challenge
-// Screen 4: balloon card "Chegou o grande momento..." + icon_f2 (250dp) + INICIAR button
+// Screen 3: balloon card "Hora de começar a sua jornada!" + icon_f2 (250dp) + INICIAR button
 
 import SwiftUI
 import UserNotifications
@@ -16,7 +15,7 @@ struct Introduction7View: View {
     @State private var screenNumber: Int
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
 
-    private let totalScreens = 4
+    private let totalScreens = 3
 
     // Android primary_100 = #CE7257
     private let primary100 = Color(red: 0.808, green: 0.447, blue: 0.341)
@@ -69,12 +68,6 @@ struct Introduction7View: View {
                         .foregroundColor(Color(red: 0.2, green: 0.2, blue: 0.2))
                         .lineSpacing(4)
 
-                    Text("Vamos começar?")
-                        .font(.system(size: 28, weight: .bold))
-                        .multilineTextAlignment(.center)
-                        // Android primary_200 = #9E472E
-                        .foregroundColor(Color(red: 0.620, green: 0.278, blue: 0.180))
-                        .lineSpacing(4)
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 32)
@@ -111,25 +104,24 @@ struct Introduction7View: View {
                     .font(.system(size: 28, weight: .bold))
                     .multilineTextAlignment(.center)
                     .foregroundColor(Color(red: 0.231, green: 0.231, blue: 0.231))
+                    .lineSpacing(4)
             }
             .padding(26)
 
         case 3:
-            // Android: Introduction_7_3 — icon_intro_fb (305×250dp)
-            VStack(spacing: 20) {
-                Spacer().frame(height: 35)
-                Image("icon_intro_fb")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 305, height: 250)
-            }
-            .padding(26)
-
-        case 4:
             // Android: Introduction_7_5 — balloon card + icon_f2 (250dp)
             VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    Text(boldText("Chegou o grande momento: hora de começar sua jornada!\n\"Você pode seguir agora mesmo para a primeira seção ou voltar em outro momento.\"\nEstou te esperando!"))
+                VStack(spacing: 10) {
+                    Text("Hora de começar a sua jornada!")
+                        .font(.system(size: 28, weight: .bold))
+                        .multilineTextAlignment(.center)
+                        // Android primary_200 = #9E472E
+                        .foregroundColor(Color(red: 0.620, green: 0.278, blue: 0.180))
+                        .lineSpacing(4)
+
+                    Spacer().frame(height: 10)
+
+                    Text(boldText("Será liberada uma seção por dia. Bora fazer a de hoje?\n\nEstou te esperando!"))
                         .font(.system(size: 18))
                         .multilineTextAlignment(.center)
                         .foregroundColor(Color(red: 0.2, green: 0.2, blue: 0.2))
@@ -180,7 +172,7 @@ struct Introduction7View: View {
         case 2:
             // White footer: subtitle text + notification button (state-aware) + arrows
             IntroductionFooterCard {
-                Text(boldText("O Feijão no Prato foi pensado para que você passe alguns minutinhos com a gente todos os dias. Então, é importante configurar as notificações para não esquecer da gente!"))
+                Text(boldText("O Feijão no Prato foi pensado para que você passe alguns minutos por aqui todos os dias. Então ative suas notificações para não esquecer da gente!"))
                     .font(.system(size: 18))
                     .multilineTextAlignment(.center)
                     .foregroundColor(Color(red: 0.231, green: 0.231, blue: 0.231))
@@ -199,30 +191,6 @@ struct Introduction7View: View {
             }
 
         case 3:
-            // White footer: title "Começamos com um desafio!" + subTitle + arrows
-            IntroductionFooterCard {
-                Text("Começamos com um desafio!")
-                    .font(.system(size: 22, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(Color(red: 0.231, green: 0.231, blue: 0.231))
-
-                Spacer().frame(height: 16)
-
-                Text(boldText("Como nossa ideia é ter você aqui diariamente, o seu primeiro desafio será entrar no app e realizar as atividades diárias ao longo de cinco dias. \n Se você completar essa missão, você ganhará 30 feijões!"))
-                    .font(.system(size: 18))
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(Color(red: 0.231, green: 0.231, blue: 0.231))
-                    .lineSpacing(4)
-
-                Spacer().frame(height: 10)
-
-                IntroductionNavRow(
-                    total: totalScreens, current: screenNumber,
-                    onBack: goBack, onNext: goNext
-                )
-            }
-
-        case 4:
             // Transparent footer: "INICIAR" button + empty arrow circles (showArrows: false)
             IntroductionFooterCard(isTransparent: true) {
                 Button {

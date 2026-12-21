@@ -55,19 +55,19 @@ struct Introduction4View: View {
             // Android: Introduction_4_0 — balloon card + icon_f2 (250dp)
             VStack(spacing: 0) {
                 VStack(spacing: 10) {
-                    Text(boldText("E assim caminharemos! Seremos simples e acessíveis, navegando sempre em um terreno que o Brasil conhece bem: o da comida de verdade."))
-                        .font(.system(size: 18))
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(Color(red: 0.2, green: 0.2, blue: 0.2))
-                        .lineSpacing(4)
-
-                    Spacer().frame(height: 10)
-
-                    Text("E a jornada foi feita para ser leve!")
+                    Text("Nossa jornada foi feita para ser leve!")
                         .font(.system(size: 28, weight: .bold))
                         .multilineTextAlignment(.center)
                         // Android primary_200 = #9E472E
                         .foregroundColor(Color(red: 0.620, green: 0.278, blue: 0.180))
+                        .lineSpacing(4)
+
+                    Spacer().frame(height: 10)
+
+                    Text(boldText("Com atividades simples e acessíveis, vamos navegar juntos por um universo que o Brasil conhece bem: o da comida de verdade."))
+                        .font(.system(size: 18))
+                        .multilineTextAlignment(.center)
+                        .foregroundColor(Color(red: 0.2, green: 0.2, blue: 0.2))
                         .lineSpacing(4)
                 }
                 .padding(.horizontal, 24)

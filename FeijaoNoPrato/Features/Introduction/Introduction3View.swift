@@ -28,12 +28,12 @@ struct Introduction3View: View {
         case 1:
             return Intro3QuizData(
                 label: "Verdadeiro ou falso?",
-                question: "Contar calorias é a forma mais eficaz para perder peso.",
+                question: "Contar calorias é a melhor forma de ter uma alimentação saudável.",
                 options: ["Verdadeiro", "Falso"],
                 correctAnswer: "Falso",
                 feedbackFor: { answer in
                     if answer == "Falso" {
-                        return "A melhor estratégia para um peso saudável é bem mais **simples** do que ficar fazendo conta, o mais importante é priorizar a **comida de verdade**."
+                        return "A melhor estratégia para uma alimentação saudável é bem mais **simples** do que ficar fazendo conta, o mais importante é priorizar a **comida de verdade**."
                     } else {
                         return "Contar calorias é complicado. Priorizar a comida de verdade é muito mais simples, previne doenças e ainda protege contra o ganho de peso excessivo!"
                     }
@@ -140,7 +140,7 @@ struct Introduction3View: View {
         if screenNumber > 1 {
             screenNumber -= 1
         } else {
-            navigate(.introduction2(screen: 4))
+            navigate(.introduction2(screen: 1))
         }
     }
 
