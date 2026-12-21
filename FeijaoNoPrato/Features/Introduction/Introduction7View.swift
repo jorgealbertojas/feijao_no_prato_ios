@@ -6,6 +6,7 @@
 // Screen 4: balloon card "Chegou o grande momento..." + icon_f2 (250dp) + INICIAR button
 
 import SwiftUI
+import UserNotifications
 
 struct Introduction7View: View {
 
@@ -13,6 +14,7 @@ struct Introduction7View: View {
     var navigate: (AppRoute) -> Void
 
     @State private var screenNumber: Int
+    @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
 
     private let totalScreens = 4
 
@@ -39,6 +41,16 @@ struct Introduction7View: View {
             }
         }
         .navigationBarHidden(true)
+        .onAppear { refreshNotificationStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            refreshNotificationStatus()
+        }
+    }
+
+    private func refreshNotificationStatus() {
+        NotificationManager.checkAuthorizationStatus { status in
+            notificationStatus = status
+        }
     }
 
     // MARK: - Screen content
@@ -166,7 +178,7 @@ struct Introduction7View: View {
             }
 
         case 2:
-            // White footer: subtitle text + "CLIQUE AQUI PARA CONFIGURAR" button + arrows
+            // White footer: subtitle text + notification button (state-aware) + arrows
             IntroductionFooterCard {
                 Text(boldText("O Feijão no Prato foi pensado para que você passe alguns minutinhos com a gente todos os dias. Então, é importante configurar as notificações para não esquecer da gente!"))
                     .font(.system(size: 18))
@@ -176,17 +188,7 @@ struct Introduction7View: View {
 
                 Spacer().frame(height: 10)
 
-                Button {
-                    openNotificationSettings()
-                } label: {
-                    Text("CLIQUE AQUI PARA CONFIGURAR")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(primary100)
-                        .cornerRadius(8)
-                }
+                notificationButton
 
                 Spacer().frame(height: 10)
 
@@ -265,6 +267,47 @@ struct Introduction7View: View {
         } else {
             navigate(.home)
         }
+    }
+
+    // MARK: - Notification button (iOS-specific: request → authorized → open settings)
+
+    @ViewBuilder
+    private var notificationButton: some View {
+        switch notificationStatus {
+        case .notDetermined:
+            Button {
+                NotificationManager.requestAuthorization { granted in
+                    refreshNotificationStatus()
+                    if granted { NotificationManager.reschedule() }
+                }
+            } label: {
+                notificationButtonLabel("ATIVAR NOTIFICAÇÕES")
+            }
+
+        case .authorized, .provisional, .ephemeral:
+            Button {} label: {
+                notificationButtonLabel("✓ NOTIFICAÇÕES ATIVADAS")
+                    .opacity(0.7)
+            }
+            .disabled(true)
+
+        default: // .denied
+            Button {
+                openNotificationSettings()
+            } label: {
+                notificationButtonLabel("CLIQUE AQUI PARA CONFIGURAR")
+            }
+        }
+    }
+
+    private func notificationButtonLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(primary100)
+            .cornerRadius(8)
     }
 
     private func openNotificationSettings() {

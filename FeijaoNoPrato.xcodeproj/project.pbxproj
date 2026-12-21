@@ -43,6 +43,8 @@
 		AA11000000000073 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11000000000074 /* HomeView.swift */; };
 		AA11000000000075 /* levels.json in Resources */ = {isa = PBXBuildFile; fileRef = AA11000000000076 /* levels.json */; };
 		AA110000000000D1 /* icon_splash.gif in Resources */ = {isa = PBXBuildFile; fileRef = AA110000000000D2 /* icon_splash.gif */; };
+		AA110000000000E1 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA110000000000E2 /* NotificationManager.swift */; };
+		AA110000000000E3 /* UserEngagementManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA110000000000E4 /* UserEngagementManager.swift */; };
 		AA11000000000077 /* ProgressViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11000000000078 /* ProgressViewModel.swift */; };
 		AA11000000000079 /* ProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1100000000007A /* ProgressView.swift */; };
 		AA1100000000007C /* ProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1100000000007D /* ProfileViewModel.swift */; };
@@ -137,6 +139,8 @@
 		AA11000000000074 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA11000000000076 /* levels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = levels.json; sourceTree = "<group>"; };
 		AA110000000000D2 /* icon_splash.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = icon_splash.gif; sourceTree = "<group>"; };
+		AA110000000000E2 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		AA110000000000E4 /* UserEngagementManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserEngagementManager.swift; sourceTree = "<group>"; };
 		AA11000000000078 /* ProgressViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressViewModel.swift; sourceTree = "<group>"; };
 		AA1100000000007A /* ProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressView.swift; sourceTree = "<group>"; };
 		AA1100000000007D /* ProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModel.swift; sourceTree = "<group>"; };
@@ -273,8 +277,18 @@
 				AA11000000000043 /* Theme */,
 				AA11000000000044 /* Network */,
 				AA11000000000045 /* Storage */,
+				AA110000000000E5 /* Notifications */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		AA110000000000E5 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				AA110000000000E2 /* NotificationManager.swift */,
+				AA110000000000E4 /* UserEngagementManager.swift */,
+			);
+			path = Notifications;
 			sourceTree = "<group>";
 		};
 		AA11000000000042 /* Features */ = {
@@ -728,6 +742,8 @@
 				AA110000000000A9 /* MealAnalysisView.swift in Sources */,
 				AA110000000000AB /* HowItWorksView.swift in Sources */,
 				AA110000000000AE /* CameraPickerView.swift in Sources */,
+				AA110000000000E1 /* NotificationManager.swift in Sources */,
+				AA110000000000E3 /* UserEngagementManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
