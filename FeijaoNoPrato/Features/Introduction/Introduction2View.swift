@@ -104,7 +104,7 @@ struct Introduction2View: View {
         if screenNumber > 1 {
             screenNumber -= 1
         } else {
-            navigate(.introduction1(screen: 4))
+            navigate(.introduction1(screen: 3))
         }
     }
 

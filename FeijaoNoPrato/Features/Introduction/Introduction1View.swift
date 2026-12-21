@@ -1,6 +1,6 @@
 // Introduction1View.swift
-// 4 screens: welcome → nutrition → balloon x2
-// Mirrors ScreenIntroduction_1.kt (screens 3 and 6 removed per product update)
+// 3 screens: welcome → nutrition → balloon "O que importa é Feijão no Prato!"
+// Mirrors ScreenIntroduction_1.kt (screens 3, 4 and 6 removed per product update)
 
 import SwiftUI
 
@@ -11,7 +11,7 @@ struct Introduction1View: View {
 
     @State private var screenNumber: Int
 
-    private let totalScreens = 4
+    private let totalScreens = 3
 
     init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void) {
         self.initialScreen = initialScreen
@@ -71,46 +71,6 @@ struct Introduction1View: View {
             }
 
         case 3:
-            // Android: Introduction_1_4 — speech balloon card + icon_c3 character (300dp)
-            VStack(spacing: 0) {
-                // Speech balloon: content VStack with background card + triangle tail
-                VStack(spacing: 6) {
-                    Text("Oi, prazer,\neu sou o Feijuca!")
-                        .font(.system(size: 28, weight: .bold))
-                        .multilineTextAlignment(.center)
-                        // Android primary_200 = #9E472E
-                        .foregroundColor(Color(red: 0.620, green: 0.278, blue: 0.180))
-                        .lineSpacing(4)
-                    Text("É sempre bom ter uma\ncompanhia na trilha.")
-                        .font(.system(size: 18))
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(.black)
-                        .lineSpacing(4)
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 32)
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(Color.white)
-                        .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
-                )
-
-                // Triangle tail centered pointing down
-                TriangleDown()
-                    .fill(Color.white)
-                    .frame(width: 32, height: 18)
-
-                Spacer().frame(height: 16)
-
-                Image("icon_c3")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 240, height: 240)
-            }
-            .padding(.horizontal, 4)
-
-        case 4:
             // Android: Introduction_1_55 — speech balloon card, same layout as case 3
             VStack(spacing: 0) {
                 VStack(spacing: 10) {
@@ -191,7 +151,7 @@ struct Introduction1View: View {
                 IntroductionNavRow(total: totalScreens, current: screenNumber, onBack: goBack, onNext: goNext)
             }
 
-        case 3, 4:
+        case 3:
             IntroductionFooterCard(isTransparent: true) {
                 IntroductionNavRow(total: totalScreens, current: screenNumber, onBack: goBack, onNext: goNext)
             }
