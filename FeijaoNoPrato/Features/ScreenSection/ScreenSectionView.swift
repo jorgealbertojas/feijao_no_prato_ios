@@ -148,7 +148,20 @@ struct ScreenSectionView: View {
                                     let categoria = personalizacao
                                         .components(separatedBy: "OPEN_FEIRA_").dropFirst().first?
                                         .components(separatedBy: "]").first ?? ""
-                                    navigate(.resourcesFiltered(categoria: categoria))
+                                    // Android mirrors: resolve the resource item at tap time and navigate
+                                    // directly to its item list (SCREEN_LIST), skipping the main Feira screen.
+                                    if !categoria.isEmpty,
+                                       let url = Bundle.main.url(forResource: "resources_local", withExtension: "json"),
+                                       let data = try? Data(contentsOf: url),
+                                       let allItems = try? JSONDecoder().decode([ResourceItem].self, from: data),
+                                       let item = allItems.first(where: {
+                                           $0.categoria.trimmingCharacters(in: .whitespaces).lowercased()
+                                           == categoria.trimmingCharacters(in: .whitespaces).lowercased()
+                                       }) {
+                                        navigate(.resourceList(title: item.categoria, items: item.listArrayResourceItem))
+                                    } else {
+                                        navigate(.resourcesFiltered(categoria: categoria))
+                                    }
                                 } else if personalizacao.contains("[OPEN_IA]") {
                                     // Mirrors Android adicionarFeijoesDoDesafioAoAnexar:
                                     // grant desafio feijões early for photo-challenge modules (1, 2, 7) in Sessão 7.
