@@ -205,10 +205,11 @@ final class GamificacaoViewModel: ObservableObject {
     }
 
     // Mirrors Android GamificacaoViewModel.salvarPontuacaoAlimentacao
-    func salvarPontuacaoAlimentacao(novaPontuacao: Int) {
+    // posicao 0 = intro, 1 = módulo 5, 2 = módulo 8 (re-entrada → appended ao final)
+    func salvarPontuacaoAlimentacao(novaPontuacao: Int, posicao: Int) {
         guard let repository else { return }
         Task {
-            await repository.salvarPontuacaoAlimentacao(novaPontuacao: novaPontuacao)
+            await repository.salvarPontuacaoAlimentacao(novaPontuacao: novaPontuacao, posicao: posicao)
             pontuacao.historicoPontuacaoAlimentacao = repository.cachedPontuacao().historicoPontuacaoAlimentacao
         }
     }

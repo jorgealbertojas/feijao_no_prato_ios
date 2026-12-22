@@ -11,15 +11,18 @@ struct Introduction6View: View {
     var navigate: (AppRoute) -> Void
     // Android screenNumber==1000: dismiss back to caller instead of advancing to introduction7
     var dismissAfterConfirm: (() -> Void)?
+    // 0 = intro, 1 = módulo 5, 2 = módulo 8 (ver GamificacaoRepository.salvarPontuacaoAlimentacao)
+    var posicao: Int
 
     @State private var screenNumber: Int
 
     private let totalScreens = 2
 
-    init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void, dismissAfterConfirm: (() -> Void)? = nil) {
+    init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void, dismissAfterConfirm: (() -> Void)? = nil, posicao: Int = 0) {
         self.initialScreen = initialScreen
         self.navigate = navigate
         self.dismissAfterConfirm = dismissAfterConfirm
+        self.posicao = posicao
         _screenNumber = State(initialValue: initialScreen)
     }
 
@@ -101,7 +104,7 @@ struct Introduction6View: View {
             Intro6QuestionnaireView(onConfirm: {
                 if let dismiss = dismissAfterConfirm { dismiss() }
                 else { navigate(.introduction7(screen: 1)) }
-            })
+            }, posicao: posicao)
 
         default:
             EmptyView()
@@ -131,6 +134,7 @@ struct Introduction6View: View {
 
 private struct Intro6QuestionnaireView: View {
     let onConfirm: () -> Void
+    var posicao: Int = 0
 
     @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
     @State private var respostas: [Int: Int] = [:]
@@ -230,7 +234,7 @@ private struct Intro6QuestionnaireView: View {
             let nota = calcularNota(pontos)
             Intro6ResultSheet(nota: nota, onContinue: {
                 showDialog = false
-                gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: nota)
+                gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: nota, posicao: posicao)
                 onConfirm()
             }, onCancel: {
                 showDialog = false

@@ -262,11 +262,20 @@ final class GamificacaoRepository {
     }
 
     // Mirrors Android GamificacaoRepository.salvarPontuacaoAlimentacao
-    func salvarPontuacaoAlimentacao(novaPontuacao: Int) async {
+    // posicao 0 = intro, 1 = módulo 5 (primeira vez → index 1), 2 = módulo 8 (primeira vez → index 2)
+    // Se a posição já existir no array, o novo valor é appended ao final (re-entrada no módulo).
+    // A tela de Progresso sempre exibe apenas os três primeiros valores.
+    func salvarPontuacaoAlimentacao(novaPontuacao: Int, posicao: Int) async {
         guard let token = authPreferences.token else { return }
         var historico = livePontuacao.historicoPontuacaoAlimentacao
-        historico.insert(novaPontuacao, at: 0)
-        while historico.count > 3 { historico.removeLast() }
+        if historico.count <= posicao {
+            // Primeira resposta nesta posição — preenche com 0 se houver lacunas e insere
+            while historico.count < posicao { historico.append(0) }
+            historico.append(novaPontuacao)
+        } else {
+            // Posição já preenchida (re-entrada no módulo) — adiciona ao final
+            historico.append(novaPontuacao)
+        }
         livePontuacao.historicoPontuacaoAlimentacao = historico
         appPreferences.alimentacaoScores = historico
         await salvar(token: token)

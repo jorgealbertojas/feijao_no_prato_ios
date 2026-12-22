@@ -18,7 +18,8 @@ enum AppRoute: Hashable {
     case introduction5(screen: Int)
     case introduction6(screen: Int)
     // Android INTRODUCTION_6_2_NEW: questionnaire that returns to the calling screen after confirm
-    case introduction6Questionnaire
+    // posicao: 0 = intro, 1 = módulo 5, 2 = módulo 8
+    case introduction6Questionnaire(posicao: Int)
     case introduction7(screen: Int)
 
     // Main tabs
@@ -163,12 +164,13 @@ struct AppNavigation: View {
         case .introduction6(let n):
             Introduction6View(initialScreen: n, navigate: navigateReplacing)
                 .environmentObject(gamificacaoViewModel)
-        case .introduction6Questionnaire:
+        case .introduction6Questionnaire(let posicao):
             // Android INTRODUCTION_6_2_NEW: same questionnaire but dismisses back to caller after confirm
             Introduction6View(
                 initialScreen: 2,
                 navigate: navigateReplacing,
-                dismissAfterConfirm: { path.removeLast() }
+                dismissAfterConfirm: { path.removeLast() },
+                posicao: posicao
             )
             .environmentObject(gamificacaoViewModel)
         case .introduction7(let n):
