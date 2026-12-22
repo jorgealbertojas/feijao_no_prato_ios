@@ -167,11 +167,12 @@ struct AppNavigation: View {
         case .introduction6Questionnaire(let posicao):
             // Android INTRODUCTION_6_2_NEW: questionnaire that returns to caller after confirm.
             // Uses a dedicated wrapper type so SwiftUI never reuses a cached Introduction6View
-            // instance from the intro onboarding flow (which had dismissAfterConfirm == nil).
+            // from the intro onboarding flow (same Swift type → same NavigationStack cache slot).
+            // Navigation back is handled by @Environment(\.dismiss) inside Intro6QuestionnaireView,
+            // so no explicit dismiss closure is needed here.
             Introduction6QuestionnaireDestination(
                 posicao: posicao,
-                navigate: navigateReplacing,
-                onConfirmDismiss: { path.removeLast() }
+                navigate: navigateReplacing
             )
             .environmentObject(gamificacaoViewModel)
         case .introduction7(let n):
@@ -263,19 +264,19 @@ struct AppNavigation: View {
 // A distinct view type wrapping Introduction6View for the mid-module questionnaire flow.
 // SwiftUI's NavigationStack caches destination views by type; using a separate type here
 // prevents the runtime from reusing an Introduction6View instance created during the intro
-// onboarding (where dismissAfterConfirm was nil), which was the root cause of the wrong
-// navigation to Introduction7 after completing the questionnaire from Module 5/8.
+// onboarding flow (which would have isQuestionnaire=false).
+// Navigation back is handled by @Environment(\.dismiss) inside Introduction6View, so no
+// explicit dismiss closure is needed.
 private struct Introduction6QuestionnaireDestination: View {
     let posicao: Int
     let navigate: (AppRoute) -> Void
-    let onConfirmDismiss: () -> Void
 
     var body: some View {
         Introduction6View(
             initialScreen: 2,
             navigate: navigate,
-            dismissAfterConfirm: onConfirmDismiss,
-            posicao: posicao
+            posicao: posicao,
+            isQuestionnaire: true
         )
     }
 }

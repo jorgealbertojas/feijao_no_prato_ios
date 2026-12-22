@@ -9,25 +9,22 @@ struct Introduction6View: View {
 
     let initialScreen: Int
     var navigate: (AppRoute) -> Void
-    // Android screenNumber==1000: dismiss back to caller instead of advancing to introduction7
-    var dismissAfterConfirm: (() -> Void)?
     // 0 = intro, 1 = módulo 5, 2 = módulo 8 (ver GamificacaoRepository.salvarPontuacaoAlimentacao)
     var posicao: Int
+    // true when opened from a module (M5S7/M8S7) — questionnaire should dismiss back to caller.
+    // false (default) when opened from the intro onboarding flow — should advance to Introduction7.
+    var isQuestionnaire: Bool
 
     @State private var screenNumber: Int
-    // Frozen copy of dismissAfterConfirm captured at init time, preserved even if SwiftUI
-    // re-renders the view and resets the outer `var` property to nil.
-    @State private var dismissCallback: (() -> Void)?
 
     private let totalScreens = 2
 
-    init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void, dismissAfterConfirm: (() -> Void)? = nil, posicao: Int = 0) {
+    init(initialScreen: Int = 1, navigate: @escaping (AppRoute) -> Void, posicao: Int = 0, isQuestionnaire: Bool = false) {
         self.initialScreen = initialScreen
         self.navigate = navigate
-        self.dismissAfterConfirm = dismissAfterConfirm
         self.posicao = posicao
+        self.isQuestionnaire = isQuestionnaire
         _screenNumber = State(initialValue: initialScreen)
-        _dismissCallback = State(initialValue: dismissAfterConfirm)
     }
 
     var body: some View {
@@ -41,8 +38,8 @@ struct Introduction6View: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 // Hide nav footer on questionnaire screen (screenNumber==2) and when
-                // opened standalone from ScreenSection (initialScreen==2 or dismissCallback set)
-                if screenNumber < 2 && initialScreen < 2 && dismissCallback == nil {
+                // opened standalone from ScreenSection (isQuestionnaire=true or initialScreen==2)
+                if screenNumber < 2 && initialScreen < 2 && !isQuestionnaire {
                     IntroductionFooterCard(isTransparent: true) {
                         IntroductionNavRow(
                             total: totalScreens, current: screenNumber,
@@ -103,12 +100,11 @@ struct Introduction6View: View {
             .padding(.horizontal, 4)
 
         case 2:
-            // Android: Introduction_6_2 — food frequency questionnaire
-            // dismissCallback set → screenNumber==1000 path: return to caller
-            Intro6QuestionnaireView(onConfirm: {
-                if let dismiss = dismissCallback { dismiss() }
-                else { navigate(.introduction7(screen: 1)) }
-            }, posicao: posicao)
+            // Android: Introduction_6_2 — food frequency questionnaire.
+            // isQuestionnaire=true → Intro6QuestionnaireView uses @Environment(\.dismiss)
+            // to pop the navigation destination directly (no closure chain).
+            // isQuestionnaire=false (intro flow) → navigates to Introduction7 via navigate().
+            Intro6QuestionnaireView(isQuestionnaire: isQuestionnaire, navigate: navigate, posicao: posicao)
 
         default:
             EmptyView()
@@ -137,10 +133,16 @@ struct Introduction6View: View {
 // MARK: - Questionnaire (screen 2)
 
 private struct Intro6QuestionnaireView: View {
-    let onConfirm: () -> Void
+    // isQuestionnaire=true → pop nav destination via @Environment(\.dismiss) after confirm.
+    // isQuestionnaire=false → navigate to Introduction7 via navigate().
+    var isQuestionnaire: Bool
+    var navigate: (AppRoute) -> Void
     var posicao: Int = 0
 
     @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
+    // Pops this view's NavigationStack destination when isQuestionnaire=true.
+    // Safe to call from onDismiss because the view is still on the stack at that point.
+    @Environment(\.dismiss) private var dismiss
     @State private var respostas: [Int: Int] = [:]
     @State private var showDialog = false
     @State private var notaFinal: Int = 0
@@ -235,13 +237,18 @@ private struct Intro6QuestionnaireView: View {
                 Spacer().frame(height: 16)
             }
         }
-        // onDismiss fires after the sheet animation completes, ensuring path.removeLast()
-        // (inside onConfirm) doesn't conflict with the sheet dismissal animation.
+        // onDismiss fires after the sheet animation completes. Using @Environment(\.dismiss)
+        // directly instead of a captured closure avoids stale-closure bugs from SwiftUI
+        // re-renders between body() calls and onDismiss execution.
         .sheet(isPresented: $showDialog, onDismiss: {
             if pendingConfirm {
                 pendingConfirm = false
                 gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: notaFinal, posicao: posicao)
-                onConfirm()
+                if isQuestionnaire {
+                    dismiss()
+                } else {
+                    navigate(.introduction7(screen: 1))
+                }
             }
         }) {
             Intro6ResultSheet(nota: notaFinal, onContinue: {
