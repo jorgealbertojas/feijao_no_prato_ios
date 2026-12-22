@@ -228,10 +228,12 @@ struct AppNavigation: View {
             HistoricoFeijoesView(dismiss: { path.removeLast() })
                 .environmentObject(gamificacaoViewModel)
         case .resourcesFiltered(let categoria):
-            ResourcesView(
+            // Android mirrors: when a category is given, skip the main Feira screen and go
+            // directly to the first matching item's list (ResourcesScreen LaunchedEffect).
+            ResourcesFilteredRouter(
+                categoria: categoria,
                 navigate: { path.append($0) },
-                dismiss: { path.removeLast() },
-                initialCategoria: categoria.isEmpty ? nil : categoria
+                dismiss: { path.removeLast() }
             )
             .environmentObject(gamificacaoViewModel)
             .environmentObject(appDependencies)
@@ -278,5 +280,46 @@ private struct Introduction6QuestionnaireDestination: View {
             posicao: posicao,
             isQuestionnaire: true
         )
+    }
+}
+
+// MARK: - ResourcesFilteredRouter
+// Android mirrors ResourcesScreen LaunchedEffect: when a category is given, skip the main
+// Feira screen and go directly to the first matching item's list.
+private struct ResourcesFilteredRouter: View {
+    let categoria: String
+    let navigate: (AppRoute) -> Void
+    let dismiss: () -> Void
+
+    @EnvironmentObject var gamificacaoViewModel: GamificacaoViewModel
+    @EnvironmentObject var appDependencies: AppDependencies
+
+    private var resolvedView: AnyView {
+        if !categoria.isEmpty,
+           let url = Bundle.main.url(forResource: "resources_local", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let items = try? JSONDecoder().decode([ResourceItem].self, from: data),
+           let item = items.first(where: {
+               $0.categoria.trimmingCharacters(in: .whitespaces).lowercased()
+               == categoria.trimmingCharacters(in: .whitespaces).lowercased()
+           }) {
+            return AnyView(
+                ResourceListView(
+                    title: item.categoria,
+                    items: item.listArrayResourceItem,
+                    navigate: navigate,
+                    dismiss: dismiss
+                )
+            )
+        }
+        return AnyView(
+            ResourcesView(navigate: navigate, dismiss: dismiss)
+        )
+    }
+
+    var body: some View {
+        resolvedView
+            .environmentObject(gamificacaoViewModel)
+            .environmentObject(appDependencies)
     }
 }
