@@ -221,8 +221,6 @@ private struct Intro6QuestionnaireView: View {
             if todasRespondidas {
                 Spacer().frame(height: 8)
                 Button {
-                    let pontos = calcularPontuacao()
-                    notaFinal = calcularNota(pontos)
                     showDialog = true
                 } label: {
                     Text("COMO ESTÁ MINHA ALIMENTAÇÃO?")
@@ -252,6 +250,11 @@ private struct Intro6QuestionnaireView: View {
             }, onCancel: {
                 showDialog = false
             })
+            // Compute score when the sheet first appears so respostas is fully committed.
+            // Computing in the button action can read a stale capture of respostas.
+            .onAppear {
+                notaFinal = calcularNota(calcularPontuacao())
+            }
         }
     }
 }
