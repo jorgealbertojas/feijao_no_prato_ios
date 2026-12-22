@@ -854,7 +854,9 @@ private struct ImageCarouselCard: View {
             .clipped()
 
             if let caption = image.modelo, !caption.isEmpty {
-                Text(caption.replacingOccurrences(of: "\\n", with: "\n"))
+                let captionTratado = caption.replacingOccurrences(of: "\\n", with: "\n")
+                let captionAttr = (try? AttributedString(markdown: preprocessForMarkdown(captionTratado))) ?? AttributedString(captionTratado)
+                Text(captionAttr)
                     .font(.system(size: 14))
                     .foregroundColor(Color(.secondaryLabel))
                     .multilineTextAlignment(.center)
