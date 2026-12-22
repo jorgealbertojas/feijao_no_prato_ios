@@ -45,7 +45,7 @@ struct ResourceDetailView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        // Image (local asset with icon overlay; placeholder if not found)
+                        // Image: edge-to-edge, no horizontal padding
                         if UIImage(named: item.imagens) != nil {
                             Image(item.imagens)
                                 .resizable()
@@ -53,12 +53,10 @@ struct ResourceDetailView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 260)
                                 .clipped()
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
                         } else {
                             item.placeholderColor
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 260)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
                                 .overlay(
                                     Image(systemName: typeIcon)
                                         .font(.system(size: 48))
@@ -66,74 +64,106 @@ struct ResourceDetailView: View {
                                 )
                         }
 
-                        Spacer().frame(height: 20)
+                        // All text content below image with explicit horizontal padding
+                        VStack(alignment: .leading, spacing: 0) {
+                            Spacer().frame(height: 20)
 
-                        // Title
-                        Text(item.displayTitle)
-                            .font(.system(size: 26, weight: .bold))
+                            // Title
+                            Text(item.displayTitle)
+                                .font(.system(size: 26, weight: .bold))
 
-                        Spacer().frame(height: 8)
+                            Spacer().frame(height: 8)
 
-                        // Type badge
-                        if !item.type.isEmpty {
-                            Text(item.type)
-                                .font(.system(size: 11, weight: .bold))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color(.systemGray4), lineWidth: 1)
-                                )
-                                .padding(.top, 4)
-                        }
-
-                        Spacer().frame(height: 12)
-
-                        // Description
-                        if !item.displayDescription.isEmpty {
-                            if recursoDisponivel {
-                                Text(item.displayDescription.replacingOccurrences(of: "\\n", with: "\n"))
-                                    .font(.system(size: 15))
-                                    .foregroundColor(.primary)
-                            } else {
-                                LockedDescriptionView(text: item.displayDescription)
+                            // Type badge
+                            if !item.type.isEmpty {
+                                Text(item.type)
+                                    .font(.system(size: 11, weight: .bold))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(Color(.systemGray4), lineWidth: 1)
+                                    )
+                                    .padding(.top, 4)
                             }
-                        }
 
-                        Spacer().frame(height: 24)
+                            Spacer().frame(height: 12)
 
-                        // Cost or available indicator
-                        if recursoDisponivel {
-                            HStack(spacing: 8) {
-                                Image(systemName: "bag")
-                                    .foregroundColor(.primary)
-                                Text("Disponível")
-                                    .font(.system(size: 14))
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Resgate por:")
-                                    .font(.system(size: 15, weight: .semibold))
-                                HStack(spacing: 6) {
-                                    Image(systemName: "circle.fill")
-                                        .foregroundColor(.brandOrange)
-                                        .font(.system(size: 14))
-                                    Text("\(item.quantidade) Feijões")
+                            // Description
+                            if !item.displayDescription.isEmpty {
+                                if recursoDisponivel {
+                                    Text(item.displayDescription.replacingOccurrences(of: "\\n", with: "\n"))
                                         .font(.system(size: 15))
+                                        .foregroundColor(.primary)
+                                } else {
+                                    LockedDescriptionView(text: item.displayDescription)
                                 }
                             }
-                        }
 
-                        Spacer().frame(height: 24)
+                            Spacer().frame(height: 24)
 
-                        // Action buttons
-                        VStack(spacing: 12) {
+                            // Cost or available indicator
                             if recursoDisponivel {
-                                if item.tipos != "Texto no app" && !item.link.isEmpty {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "bag")
+                                        .foregroundColor(.primary)
+                                    Text("Disponível")
+                                        .font(.system(size: 14))
+                                }
+                            } else {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Resgate por:")
+                                        .font(.system(size: 15, weight: .semibold))
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "circle.fill")
+                                            .foregroundColor(.brandOrange)
+                                            .font(.system(size: 14))
+                                        Text("\(item.quantidade) Feijões")
+                                            .font(.system(size: 15))
+                                    }
+                                }
+                            }
+
+                            Spacer().frame(height: 24)
+
+                            // Action buttons
+                            VStack(spacing: 12) {
+                                if recursoDisponivel {
+                                    if item.tipos != "Texto no app" && !item.link.isEmpty {
+                                        Button {
+                                            navigate(.webView(url: item.link))
+                                        } label: {
+                                            Text("ABRIR")
+                                                .font(.system(size: 15, weight: .bold))
+                                                .foregroundColor(.white)
+                                                .frame(maxWidth: .infinity)
+                                                .frame(height: 48)
+                                                .background(Color.brandOrange)
+                                                .cornerRadius(50)
+                                        }
+                                    }
+
+                                    // Share button
+                                    if ["Site", "Áudio", "Video", "Vídeo"].contains(item.tipos),
+                                       item.compartilhar == "1",
+                                       !item.link.isEmpty {
+                                        ShareLink(item: URL(string: item.link) ?? URL(string: "https://")!) {
+                                            Text("COMPARTILHAR")
+                                                .font(.system(size: 15, weight: .bold))
+                                                .foregroundColor(.brandOrange)
+                                                .frame(maxWidth: .infinity)
+                                                .frame(height: 48)
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 50)
+                                                        .stroke(Color.brandOrange, lineWidth: 1)
+                                                )
+                                        }
+                                    }
+                                } else {
                                     Button {
-                                        navigate(.webView(url: item.link))
+                                        showConfirmRescate = true
                                     } label: {
-                                        Text("ABRIR")
+                                        Text("RESGATAR")
                                             .font(.system(size: 15, weight: .bold))
                                             .foregroundColor(.white)
                                             .frame(maxWidth: .infinity)
@@ -142,41 +172,13 @@ struct ResourceDetailView: View {
                                             .cornerRadius(50)
                                     }
                                 }
-
-                                // Share button
-                                if ["Site", "Áudio", "Video", "Vídeo"].contains(item.tipos),
-                                   item.compartilhar == "1",
-                                   !item.link.isEmpty {
-                                    ShareLink(item: URL(string: item.link) ?? URL(string: "https://")!) {
-                                        Text("COMPARTILHAR")
-                                            .font(.system(size: 15, weight: .bold))
-                                            .foregroundColor(.brandOrange)
-                                            .frame(maxWidth: .infinity)
-                                            .frame(height: 48)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 50)
-                                                    .stroke(Color.brandOrange, lineWidth: 1)
-                                            )
-                                    }
-                                }
-                            } else {
-                                Button {
-                                    showConfirmRescate = true
-                                } label: {
-                                    Text("RESGATAR")
-                                        .font(.system(size: 15, weight: .bold))
-                                        .foregroundColor(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 48)
-                                        .background(Color.brandOrange)
-                                        .cornerRadius(50)
-                                }
                             }
+                            .padding(.bottom, 32)
                         }
-                        .padding(.bottom, 32)
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
                 }
             }
             .background(Color(.systemBackground))
