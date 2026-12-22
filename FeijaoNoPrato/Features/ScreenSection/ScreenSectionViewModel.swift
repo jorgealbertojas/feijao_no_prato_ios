@@ -22,6 +22,7 @@ final class ScreenSectionViewModel: ObservableObject {
     @Published var showFeedback: Bool = false
     @Published var feedbackIsCorrect: Bool = false
     @Published var feedbackText: String = ""
+    @Published var feedbackCorrectAnswer: String = ""
 
     // Running count of correct answers in this session (mirrors tempCorrectCount in Android)
     @Published var tempCorrectCount: Int = 0
@@ -211,13 +212,16 @@ final class ScreenSectionViewModel: ObservableObject {
         feedbackIsCorrect = isCorrect
         feedbackText = isCorrect
             ? (pergunta.textoFeedbackPositivo ?? "Correto!")
-            : (selectedOpcao?.textoFeedbackNegativo ?? "Tente novamente.")
+            : (selectedOpcao?.textoFeedbackNegativo ?? pergunta.textoFeedbackPositivo ?? "Tente novamente.")
+        feedbackCorrectAnswer = isCorrect ? "" :
+            (correta ?? opcoes.first(where: { $0.ehCorreta == "true" })?.descricao ?? "")
         showFeedback = true
     }
 
     func dismissFeedbackAndAdvance() {
         if feedbackIsCorrect { tempCorrectCount += 1 }
         showFeedback = false
+        feedbackCorrectAnswer = ""
         goNext()
     }
 

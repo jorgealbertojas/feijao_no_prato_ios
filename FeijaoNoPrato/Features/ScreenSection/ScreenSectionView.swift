@@ -84,6 +84,7 @@ struct ScreenSectionView: View {
             FeedbackSheet(
                 isCorrect: viewModel.feedbackIsCorrect,
                 feedbackText: viewModel.feedbackText,
+                correctAnswer: viewModel.feedbackCorrectAnswer,
                 onContinue: {
                     if let page = viewModel.currentPage,
                        let pergunta = page.itens?.first(where: { $0.tipo == "Pergunta" }) {
@@ -107,7 +108,7 @@ struct ScreenSectionView: View {
                     viewModel.dismissFeedbackAndAdvance()
                 }
             )
-            .presentationDetents([.fraction(0.4)])
+            .presentationDetents([.medium, .large])
         }
     }
 
@@ -310,37 +311,78 @@ struct ScreenSectionView: View {
 private struct FeedbackSheet: View {
     let isCorrect: Bool
     let feedbackText: String
+    let correctAnswer: String
     let onContinue: () -> Void
 
+    private var accentColor: Color { isCorrect ? Color(red: 0.18, green: 0.6, blue: 0.25) : Color(red: 0.72, green: 0.22, blue: 0.18) }
+
+    private var parsedFeedback: AttributedString {
+        // Android uses *text* for bold; convert single-asterisk markers to **text** for SwiftUI markdown bold
+        let converted = feedbackText.replacingOccurrences(
+            of: #"\*([^*\n]+)\*"#,
+            with: "**$1**",
+            options: .regularExpression
+        )
+        return (try? AttributedString(markdown: converted)) ?? AttributedString(feedbackText)
+    }
+
     var body: some View {
-        VStack(spacing: 20) {
-            Spacer().frame(height: 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Spacer().frame(height: 20)
 
-            Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.system(size: 48))
-                .foregroundColor(isCorrect ? .green : .red)
+                // Icon + title row
+                HStack(spacing: 12) {
+                    Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .font(.system(size: 32))
+                        .foregroundColor(accentColor)
 
-            Text(isCorrect ? "Correto!" : "Incorreto!")
-                .font(.system(size: 20, weight: .bold))
+                    Text(isCorrect ? "CORRETO" : "INCORRETO")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(accentColor)
+                }
 
-            Text(feedbackText)
-                .font(.system(size: 15))
-                .multilineTextAlignment(.center)
-                .foregroundColor(.secondary)
-                .padding(.horizontal, 24)
+                Spacer().frame(height: 8)
 
-            Button(action: onContinue) {
-                Text(isCorrect ? "CONTINUAR" : "TENTAR NOVAMENTE")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(isCorrect ? Color.green : Color.brandOrange)
-                    .cornerRadius(50)
+                // Subtitle
+                Text(isCorrect ? "Parabéns! Acertou em cheio." : "Ops! Não é essa a resposta.")
+                    .font(.system(size: 15))
+                    .foregroundColor(accentColor)
+
+                Spacer().frame(height: 12)
+
+                // Feedback body with bold markdown support
+                Text(parsedFeedback)
+                    .font(.system(size: 15))
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                // Correct answer (only when wrong)
+                if !isCorrect && !correctAnswer.isEmpty {
+                    Spacer().frame(height: 12)
+                    Text("Resposta correta é:")
+                        .font(.system(size: 15))
+                        .foregroundColor(.primary)
+                    Text(correctAnswer)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.primary)
+                }
+
+                Spacer().frame(height: 24)
+
+                Button(action: onContinue) {
+                    Text("CONTINUAR")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(accentColor)
+                        .cornerRadius(50)
+                }
+
+                Spacer().frame(height: 16)
             }
             .padding(.horizontal, 24)
-
-            Spacer()
         }
         .background(Color(.systemBackground))
     }
