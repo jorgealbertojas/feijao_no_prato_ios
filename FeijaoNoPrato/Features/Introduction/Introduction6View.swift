@@ -15,6 +15,9 @@ struct Introduction6View: View {
     var posicao: Int
 
     @State private var screenNumber: Int
+    // Frozen copy of dismissAfterConfirm captured at init time, preserved even if SwiftUI
+    // re-renders the view and resets the outer `var` property to nil.
+    @State private var dismissCallback: (() -> Void)?
 
     private let totalScreens = 2
 
@@ -24,6 +27,7 @@ struct Introduction6View: View {
         self.dismissAfterConfirm = dismissAfterConfirm
         self.posicao = posicao
         _screenNumber = State(initialValue: initialScreen)
+        _dismissCallback = State(initialValue: dismissAfterConfirm)
     }
 
     var body: some View {
@@ -37,8 +41,8 @@ struct Introduction6View: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 // Hide nav footer on questionnaire screen (screenNumber==2) and when
-                // opened standalone from ScreenSection (initialScreen==2 or dismissAfterConfirm set)
-                if screenNumber < 2 && initialScreen < 2 && dismissAfterConfirm == nil {
+                // opened standalone from ScreenSection (initialScreen==2 or dismissCallback set)
+                if screenNumber < 2 && initialScreen < 2 && dismissCallback == nil {
                     IntroductionFooterCard(isTransparent: true) {
                         IntroductionNavRow(
                             total: totalScreens, current: screenNumber,
@@ -100,9 +104,9 @@ struct Introduction6View: View {
 
         case 2:
             // Android: Introduction_6_2 — food frequency questionnaire
-            // dismissAfterConfirm set → screenNumber==1000 path: return to caller
+            // dismissCallback set → screenNumber==1000 path: return to caller
             Intro6QuestionnaireView(onConfirm: {
-                if let dismiss = dismissAfterConfirm { dismiss() }
+                if let dismiss = dismissCallback { dismiss() }
                 else { navigate(.introduction7(screen: 1)) }
             }, posicao: posicao)
 
@@ -139,6 +143,8 @@ private struct Intro6QuestionnaireView: View {
     @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
     @State private var respostas: [Int: Int] = [:]
     @State private var showDialog = false
+    @State private var notaFinal: Int = 0
+    @State private var pendingConfirm = false
 
     // Android: 7 options (index 1–7)
     private let options = [
@@ -215,6 +221,8 @@ private struct Intro6QuestionnaireView: View {
             if todasRespondidas {
                 Spacer().frame(height: 8)
                 Button {
+                    let pontos = calcularPontuacao()
+                    notaFinal = calcularNota(pontos)
                     showDialog = true
                 } label: {
                     Text("COMO ESTÁ MINHA ALIMENTAÇÃO?")
@@ -229,13 +237,18 @@ private struct Intro6QuestionnaireView: View {
                 Spacer().frame(height: 16)
             }
         }
-        .sheet(isPresented: $showDialog) {
-            let pontos = calcularPontuacao()
-            let nota = calcularNota(pontos)
-            Intro6ResultSheet(nota: nota, onContinue: {
-                showDialog = false
-                gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: nota, posicao: posicao)
+        // onDismiss fires after the sheet animation completes, ensuring path.removeLast()
+        // (inside onConfirm) doesn't conflict with the sheet dismissal animation.
+        .sheet(isPresented: $showDialog, onDismiss: {
+            if pendingConfirm {
+                pendingConfirm = false
+                gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: notaFinal, posicao: posicao)
                 onConfirm()
+            }
+        }) {
+            Intro6ResultSheet(nota: notaFinal, onContinue: {
+                pendingConfirm = true
+                showDialog = false
             }, onCancel: {
                 showDialog = false
             })
