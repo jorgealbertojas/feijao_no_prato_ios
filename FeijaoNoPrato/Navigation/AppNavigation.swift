@@ -165,12 +165,13 @@ struct AppNavigation: View {
             Introduction6View(initialScreen: n, navigate: navigateReplacing)
                 .environmentObject(gamificacaoViewModel)
         case .introduction6Questionnaire(let posicao):
-            // Android INTRODUCTION_6_2_NEW: same questionnaire but dismisses back to caller after confirm
-            Introduction6View(
-                initialScreen: 2,
+            // Android INTRODUCTION_6_2_NEW: questionnaire that returns to caller after confirm.
+            // Uses a dedicated wrapper type so SwiftUI never reuses a cached Introduction6View
+            // instance from the intro onboarding flow (which had dismissAfterConfirm == nil).
+            Introduction6QuestionnaireDestination(
+                posicao: posicao,
                 navigate: navigateReplacing,
-                dismissAfterConfirm: { path.removeLast() },
-                posicao: posicao
+                onConfirmDismiss: { path.removeLast() }
             )
             .environmentObject(gamificacaoViewModel)
         case .introduction7(let n):
@@ -256,5 +257,25 @@ struct AppNavigation: View {
         case .webView(let url):
             WebViewScreen(url: url)
         }
+    }
+}
+
+// A distinct view type wrapping Introduction6View for the mid-module questionnaire flow.
+// SwiftUI's NavigationStack caches destination views by type; using a separate type here
+// prevents the runtime from reusing an Introduction6View instance created during the intro
+// onboarding (where dismissAfterConfirm was nil), which was the root cause of the wrong
+// navigation to Introduction7 after completing the questionnaire from Module 5/8.
+private struct Introduction6QuestionnaireDestination: View {
+    let posicao: Int
+    let navigate: (AppRoute) -> Void
+    let onConfirmDismiss: () -> Void
+
+    var body: some View {
+        Introduction6View(
+            initialScreen: 2,
+            navigate: navigate,
+            dismissAfterConfirm: onConfirmDismiss,
+            posicao: posicao
+        )
     }
 }
