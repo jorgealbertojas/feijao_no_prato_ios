@@ -100,6 +100,8 @@ final class HomeViewModel: ObservableObject {
     // MARK: - Private
     private let dataSource = LocalLevelsDataSource()
     private let prefs = AppPreferences()
+    private let authPrefs = AuthPreferences()
+    private let progressoRemoto = ProgressoRemotoRepository()
     private var sectionItems: [SectionItemUi] = []
 
     // MARK: - Load
@@ -111,6 +113,43 @@ final class HomeViewModel: ObservableObject {
         }
         loadPrefs()
         recomputeTrail(moduloServidor: 0, sessaoServidor: 0)
+        sincronizarProgressoRemoto()
+    }
+
+    private func sincronizarProgressoRemoto() {
+        guard let token = authPrefs.token else { return }
+        Task {
+            guard let remote = await progressoRemoto.fetchProgress(token: token) else { return }
+            let localModulo = prefs.moduloConcluido
+            let localSessao = prefs.sessaoConcluida
+            let remotoEhMaior = remote.modulo > localModulo ||
+                (remote.modulo == localModulo && remote.sessao > localSessao)
+            guard remotoEhMaior else { return }
+            // Apply remote progress to local storage
+            prefs.moduloConcluido = remote.modulo
+            prefs.sessaoConcluida = remote.sessao
+            // Advance visual pointer to what comes after the concluded session
+            let levels = dataSource.loadLevels()
+            let totalSessoes = levels.flatMap { $0.module }
+                .enumerated()
+                .first { $0.offset + 1 == remote.modulo }
+                .map { $0.element.section.count } ?? 0
+            if remote.sessao < totalSessoes {
+                prefs.moduloVisual = remote.modulo
+                prefs.sessaoVisual = remote.sessao + 1
+            } else {
+                prefs.moduloVisual = remote.modulo + 1
+                prefs.sessaoVisual = 1
+            }
+            if prefs.moduloVisual > prefs.moduloVisualMax ||
+                (prefs.moduloVisual == prefs.moduloVisualMax && prefs.sessaoVisual > prefs.sessaoVisualMax) {
+                prefs.moduloVisualMax = prefs.moduloVisual
+                prefs.sessaoVisualMax = prefs.sessaoVisual
+            }
+            // Refresh UI on main actor
+            loadPrefs()
+            recomputeTrail(moduloServidor: 0, sessaoServidor: 0)
+        }
     }
 
     func refreshFromPrefs() {

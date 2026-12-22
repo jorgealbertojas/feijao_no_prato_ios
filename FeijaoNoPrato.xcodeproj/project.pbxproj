@@ -17,6 +17,7 @@
 		AA11000000000024 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11000000000025 /* MainTabView.swift */; };
 		AA11000000000026 /* AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11000000000027 /* AppColors.swift */; };
 		AA11000000000028 /* NetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11000000000029 /* NetworkClient.swift */; };
+		AA11000000000230 /* ProgressoRemotoRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11000000000231 /* ProgressoRemotoRepository.swift */; };
 		AA1100000000002A /* AuthPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1100000000002B /* AuthPreferences.swift */; };
 		AA1100000000002C /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1100000000002D /* AppPreferences.swift */; };
 		AA1100000000002E /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1100000000002F /* AuthRepository.swift */; };
@@ -113,6 +114,7 @@
 		AA11000000000025 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		AA11000000000027 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
 		AA11000000000029 /* NetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkClient.swift; sourceTree = "<group>"; };
+		AA11000000000231 /* ProgressoRemotoRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressoRemotoRepository.swift; sourceTree = "<group>"; };
 		AA1100000000002B /* AuthPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthPreferences.swift; sourceTree = "<group>"; };
 		AA1100000000002D /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
 		AA1100000000002F /* AuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRepository.swift; sourceTree = "<group>"; };
@@ -320,6 +322,7 @@
 			isa = PBXGroup;
 			children = (
 				AA11000000000029 /* NetworkClient.swift */,
+				AA11000000000231 /* ProgressoRemotoRepository.swift */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -690,6 +693,7 @@
 				AA11000000000024 /* MainTabView.swift in Sources */,
 				AA11000000000026 /* AppColors.swift in Sources */,
 				AA11000000000028 /* NetworkClient.swift in Sources */,
+				AA11000000000230 /* ProgressoRemotoRepository.swift in Sources */,
 				AA1100000000002A /* AuthPreferences.swift in Sources */,
 				AA1100000000002C /* AppPreferences.swift in Sources */,
 				AA1100000000002E /* AuthRepository.swift in Sources */,

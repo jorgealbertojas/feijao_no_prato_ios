@@ -33,6 +33,8 @@ final class ScreenSectionViewModel: ObservableObject {
 
     private let repository = ScreenSectionRepository()
     private let prefs = AppPreferences()
+    private let authPrefs = AuthPreferences()
+    private let progressoRemoto = ProgressoRemotoRepository()
     private let levelsSource = LocalLevelsDataSource()
 
     private(set) var moduloAtual: Int = 0
@@ -269,6 +271,13 @@ final class ScreenSectionViewModel: ObservableObject {
 
         prefs.clearSessionPageIndex(modulo: modulo, sessao: sessao)
         sessionConcluded = true
+
+        // Sync the concluded session to the backend if user is logged in
+        if eNovo, let token = authPrefs.token {
+            Task {
+                await progressoRemoto.saveProgressIfAdvanced(token: token, modulo: modulo, sessao: sessao)
+            }
+        }
     }
 
     // MARK: - Private helpers
