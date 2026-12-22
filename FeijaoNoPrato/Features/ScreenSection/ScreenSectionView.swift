@@ -143,22 +143,47 @@ struct ScreenSectionView: View {
                             navigate: navigate,
                             onBotaoExtra: { personalizacao in
                                 if personalizacao.contains("[OPEN_FEIRA") {
-                                    // Extract category from [OPEN_FEIRA_Cereais] → "Cereais"
-                                    // [OPEN_FEIRA] or [OPEN_FEIRA (no underscore) → no filter
-                                    let categoria = personalizacao
+                                    // Extract everything between OPEN_FEIRA_ and ]
+                                    // e.g. [OPEN_FEIRA_Cozinhando*Padaria em Casa] → "Cozinhando*Padaria em Casa"
+                                    let raw = personalizacao
                                         .components(separatedBy: "OPEN_FEIRA_").dropFirst().first?
                                         .components(separatedBy: "]").first ?? ""
-                                    // Android mirrors: resolve the resource item at tap time and navigate
-                                    // directly to its item list (SCREEN_LIST), skipping the main Feira screen.
-                                    if !categoria.isEmpty,
-                                       let url = Bundle.main.url(forResource: "resources_local", withExtension: "json"),
-                                       let data = try? Data(contentsOf: url),
-                                       let allItems = try? JSONDecoder().decode([ResourceItem].self, from: data),
-                                       let item = allItems.first(where: {
-                                           $0.categoria.trimmingCharacters(in: .whitespaces).lowercased()
-                                           == categoria.trimmingCharacters(in: .whitespaces).lowercased()
-                                       }) {
-                                        navigate(.resourceList(title: item.categoria, items: item.listArrayResourceItem))
+
+                                    // Split on * to get category and optional child item name
+                                    // e.g. "Cozinhando*Padaria em Casa" → categoria="Cozinhando", itemName="Padaria em Casa"
+                                    let parts = raw.components(separatedBy: "*")
+                                    let categoria = parts[0].trimmingCharacters(in: .whitespaces)
+                                    let itemName = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
+
+                                    guard !categoria.isEmpty,
+                                          let url = Bundle.main.url(forResource: "resources_local", withExtension: "json"),
+                                          let data = try? Data(contentsOf: url),
+                                          let allItems = try? JSONDecoder().decode([ResourceItem].self, from: data) else {
+                                        navigate(.resourcesFiltered(categoria: categoria))
+                                        return
+                                    }
+
+                                    let categoryItems = allItems.filter {
+                                        $0.categoria.trimmingCharacters(in: .whitespaces).lowercased()
+                                        == categoria.lowercased()
+                                    }
+
+                                    if !itemName.isEmpty {
+                                        // Try to find specific child item by name (Android: listOf(filho))
+                                        for parent in categoryItems {
+                                            if let child = parent.listArrayResourceItem.first(where: {
+                                                $0.name.trimmingCharacters(in: .whitespaces).lowercased()
+                                                == itemName.lowercased()
+                                            }) {
+                                                navigate(.resourceList(title: parent.categoria, items: [child]))
+                                                return
+                                            }
+                                        }
+                                        // Child not found in local JSON: show all items for the category
+                                    }
+
+                                    if !categoryItems.isEmpty {
+                                        navigate(.resourceList(title: categoria, items: categoryItems))
                                     } else {
                                         navigate(.resourcesFiltered(categoria: categoria))
                                     }
