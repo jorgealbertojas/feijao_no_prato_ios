@@ -201,11 +201,25 @@ struct DynamicContentView: View {
                     onOptionSelected: onOptionSelected
                 )
             } else if item.personalizacao == "[SELECT_MULT]", let opcoes = item.opcoes, !opcoes.isEmpty {
-                NutritionTipCardSelect(
-                    prefixo: item.descricao ?? item.texto ?? "",
-                    opcoes: opcoes,
-                    onSelectionChanged: onOptionSelected
-                )
+                // NutritionTipCardSelect is the inline ingredient-picker (options contain ";" separators).
+                // When options are plain individual answers (no ";"), fall through to standard PerguntaView.
+                let hasInlineIngredients = opcoes.contains { ($0.descricao ?? "").contains(";") }
+                if hasInlineIngredients {
+                    NutritionTipCardSelect(
+                        prefixo: item.descricao ?? item.texto ?? "",
+                        opcoes: opcoes,
+                        onSelectionChanged: onOptionSelected
+                    )
+                } else {
+                    let opcoesFiltradas = opcoes.filter { ($0.descricao ?? "") != "[TEXTO]" }
+                    if !opcoesFiltradas.isEmpty {
+                        PerguntaView(
+                            opcoes: opcoesFiltradas,
+                            selectedOption: selectedOption,
+                            onSelect: onOptionSelected
+                        )
+                    }
+                }
             } else if item.ehMultiplaEscolha == true, let opcoes = item.opcoes, !opcoes.isEmpty {
                 // ehMultiplaEscolha: multi-select with optional inline text fields
                 // Android: selectMultipleOptionItem — skip [TEXTO] descricao, allow up to maxSelections
