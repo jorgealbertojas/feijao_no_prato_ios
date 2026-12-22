@@ -21,6 +21,8 @@ final class ProgressViewModel: ObservableObject {
     // MARK: - Private
 
     private let prefs = AppPreferences()
+    private let authPrefs = AuthPreferences()
+    private let progressoRemoto = ProgressoRemotoRepository()
 
     // MARK: - Constants
 
@@ -70,6 +72,29 @@ final class ProgressViewModel: ObservableObject {
         sessaoVisualMax = prefs.sessaoVisualMax
         totalCamera = prefs.totalCamera
         alimentacaoScores = prefs.alimentacaoScores
+
+        sincronizarProgressoRemoto()
+    }
+
+    private func sincronizarProgressoRemoto() {
+        guard let token = authPrefs.token else { return }
+        Task {
+            guard let remote = await progressoRemoto.fetchProgress(token: token) else { return }
+            let isAhead = remote.modulo > moduloConcluido ||
+                (remote.modulo == moduloConcluido && remote.sessao > sessaoConcluida)
+            guard isAhead else { return }
+            prefs.moduloConcluido = remote.modulo
+            prefs.sessaoConcluida = remote.sessao
+            if remote.modulo > prefs.moduloVisualMax ||
+                (remote.modulo == prefs.moduloVisualMax && remote.sessao > prefs.sessaoVisualMax) {
+                prefs.moduloVisualMax = remote.modulo
+                prefs.sessaoVisualMax = remote.sessao
+            }
+            moduloConcluido = remote.modulo
+            sessaoConcluida = remote.sessao
+            moduloVisualMax = prefs.moduloVisualMax
+            sessaoVisualMax = prefs.sessaoVisualMax
+        }
     }
 
     // MARK: - Desafio status
