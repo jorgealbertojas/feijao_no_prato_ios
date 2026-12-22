@@ -46,26 +46,25 @@ struct ResourceDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         // Image (local asset with icon overlay; placeholder if not found)
-                        Group {
-                            if UIImage(named: item.imagens) != nil {
-                                Image(item.imagens)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(height: 260)
-                                    .clipped()
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                            } else {
-                                item.placeholderColor
-                                    .frame(height: 260)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .overlay(
-                                        Image(systemName: typeIcon)
-                                            .font(.system(size: 48))
-                                            .foregroundColor(.white.opacity(0.6))
-                                    )
-                            }
+                        if UIImage(named: item.imagens) != nil {
+                            Image(item.imagens)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 260)
+                                .clipped()
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        } else {
+                            item.placeholderColor
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 260)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    Image(systemName: typeIcon)
+                                        .font(.system(size: 48))
+                                        .foregroundColor(.white.opacity(0.6))
+                                )
                         }
-                        .frame(maxWidth: .infinity)
 
                         Spacer().frame(height: 20)
 
@@ -176,6 +175,7 @@ struct ResourceDetailView: View {
                         }
                         .padding(.bottom, 32)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                 }
             }
