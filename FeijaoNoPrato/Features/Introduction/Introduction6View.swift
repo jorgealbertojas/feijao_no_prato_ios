@@ -16,6 +16,11 @@ struct Introduction6View: View {
     var isQuestionnaire: Bool
 
     @State private var screenNumber: Int
+    // Set to true by Intro6QuestionnaireView after confirm. Introduction6View observes this via
+    // .onChange and fires the appropriate navigation in a clean SwiftUI update cycle — decoupled
+    // from the sheet dismissal to avoid animation-conflict timing issues.
+    @State private var questionnaireCompleted = false
+    @Environment(\.dismiss) private var dismiss
 
     private let totalScreens = 2
 
@@ -50,6 +55,17 @@ struct Introduction6View: View {
             }
         }
         .navigationBarHidden(true)
+        // Fires in a clean update cycle after the sheet is fully gone — avoids timing
+        // conflicts from calling dismiss() directly inside onDismiss of the result sheet.
+        .onChange(of: questionnaireCompleted) { completed in
+            guard completed else { return }
+            questionnaireCompleted = false
+            if isQuestionnaire {
+                dismiss()
+            } else {
+                navigate(.introduction7(screen: 1))
+            }
+        }
     }
 
     // MARK: - Screen content
@@ -101,10 +117,12 @@ struct Introduction6View: View {
 
         case 2:
             // Android: Introduction_6_2 — food frequency questionnaire.
-            // isQuestionnaire=true → Intro6QuestionnaireView uses @Environment(\.dismiss)
-            // to pop the navigation destination directly (no closure chain).
-            // isQuestionnaire=false (intro flow) → navigates to Introduction7 via navigate().
-            Intro6QuestionnaireView(isQuestionnaire: isQuestionnaire, navigate: navigate, posicao: posicao)
+            // On confirm: sets questionnaireCompleted=true, observed by Introduction6View.onChange
+            // which fires the navigation in a clean cycle (not inside the sheet's onDismiss).
+            Intro6QuestionnaireView(
+                questionnaireCompleted: $questionnaireCompleted,
+                posicao: posicao
+            )
 
         default:
             EmptyView()
@@ -133,16 +151,12 @@ struct Introduction6View: View {
 // MARK: - Questionnaire (screen 2)
 
 private struct Intro6QuestionnaireView: View {
-    // isQuestionnaire=true → pop nav destination via @Environment(\.dismiss) after confirm.
-    // isQuestionnaire=false → navigate to Introduction7 via navigate().
-    var isQuestionnaire: Bool
-    var navigate: (AppRoute) -> Void
+    // Set to true when the user confirms the questionnaire. Introduction6View observes this
+    // binding via .onChange and handles navigation in a clean update cycle.
+    @Binding var questionnaireCompleted: Bool
     var posicao: Int = 0
 
     @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
-    // Pops this view's NavigationStack destination when isQuestionnaire=true.
-    // Safe to call from onDismiss because the view is still on the stack at that point.
-    @Environment(\.dismiss) private var dismiss
     @State private var respostas: [Int: Int] = [:]
     @State private var showDialog = false
     @State private var notaFinal: Int = 0
@@ -237,18 +251,14 @@ private struct Intro6QuestionnaireView: View {
                 Spacer().frame(height: 16)
             }
         }
-        // onDismiss fires after the sheet animation completes. Using @Environment(\.dismiss)
-        // directly instead of a captured closure avoids stale-closure bugs from SwiftUI
-        // re-renders between body() calls and onDismiss execution.
+        // onDismiss fires after the sheet animation completes. Only save the score and
+        // signal completion here — actual navigation happens via Introduction6View.onChange
+        // in a clean SwiftUI update cycle, decoupled from the sheet animation.
         .sheet(isPresented: $showDialog, onDismiss: {
             if pendingConfirm {
                 pendingConfirm = false
                 gamificacaoViewModel.salvarPontuacaoAlimentacao(novaPontuacao: notaFinal, posicao: posicao)
-                if isQuestionnaire {
-                    dismiss()
-                } else {
-                    navigate(.introduction7(screen: 1))
-                }
+                questionnaireCompleted = true
             }
         }) {
             Intro6ResultSheet(nota: notaFinal, onContinue: {
