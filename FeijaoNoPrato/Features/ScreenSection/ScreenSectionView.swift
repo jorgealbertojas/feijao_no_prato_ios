@@ -158,14 +158,15 @@ struct ScreenSectionView: View {
                                         )
                                     }
                                     navigate(.food)
-                                } else if personalizacao.contains("[OPEN_QUESTION2]") {
-                                    // Android: INTRODUCTION_6_2_NEW → questionnaire that returns to caller
+                                } else if personalizacao.contains("[OPEN_QUESTION2]") || personalizacao.contains("[OPEN_QUESTION]") {
+                                    // Both [OPEN_QUESTION] and [OPEN_QUESTION2] open the food-frequency
+                                    // questionnaire from a module section. In this context the questionnaire
+                                    // must ALWAYS return to the caller (never advance to Introduction7).
+                                    // [OPEN_QUESTION] = Android INTRODUCTION_6_2 (old data)
+                                    // [OPEN_QUESTION2] = Android INTRODUCTION_6_2_NEW (new data)
                                     // posicao: módulo 5 → 1, módulo 8 → 2, outros → 1 por padrão
                                     let posicao = viewModel.moduloAtual == 8 ? 2 : 1
                                     navigate(.introduction6Questionnaire(posicao: posicao))
-                                } else if personalizacao.contains("[OPEN_QUESTION]") {
-                                    // Android: INTRODUCTION_6_2 → iOS introduction6(screen:2)
-                                    navigate(.introduction6(screen: 2))
                                 } else if personalizacao == "[OPEN_MENU]" {
                                     navigateHome()
                                 } else if personalizacao == "[NEXT_SECTION]" {
