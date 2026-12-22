@@ -43,20 +43,19 @@ struct ResourceDetailView: View {
                 }
                 .padding(.top, 8)
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
+                GeometryReader { geo in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
                         // Image: edge-to-edge, no horizontal padding
                         if UIImage(named: item.imagens) != nil {
                             Image(item.imagens)
                                 .resizable()
                                 .scaledToFill()
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 260)
+                                .frame(width: geo.size.width, height: 260)
                                 .clipped()
                         } else {
                             item.placeholderColor
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 260)
+                                .frame(width: geo.size.width, height: 260)
                                 .overlay(
                                     Image(systemName: typeIcon)
                                         .font(.system(size: 48))
@@ -176,9 +175,11 @@ struct ResourceDetailView: View {
                             .padding(.bottom, 32)
                         }
                         .padding(.horizontal, 16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(width: geo.size.width, alignment: .leading)
+                        }
+                        .frame(width: geo.size.width, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(width: geo.size.width)
                 }
             }
             .background(Color(.systemBackground))
