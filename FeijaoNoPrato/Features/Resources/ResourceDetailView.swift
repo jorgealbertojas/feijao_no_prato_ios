@@ -46,18 +46,16 @@ struct ResourceDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         // Image (local asset with icon overlay; placeholder if not found)
-                        ZStack {
+                        Group {
                             if UIImage(named: item.imagens) != nil {
                                 Image(item.imagens)
                                     .resizable()
                                     .scaledToFill()
-                                    .frame(maxWidth: .infinity)
                                     .frame(height: 260)
                                     .clipped()
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                             } else {
                                 item.placeholderColor
-                                    .frame(maxWidth: .infinity)
                                     .frame(height: 260)
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                                     .overlay(
@@ -67,14 +65,13 @@ struct ResourceDetailView: View {
                                     )
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity)
 
                         Spacer().frame(height: 20)
 
                         // Title
                         Text(item.displayTitle)
                             .font(.system(size: 26, weight: .bold))
-                            .padding(.horizontal, 24)
 
                         Spacer().frame(height: 8)
 
@@ -88,7 +85,6 @@ struct ResourceDetailView: View {
                                     RoundedRectangle(cornerRadius: 10)
                                         .stroke(Color(.systemGray4), lineWidth: 1)
                                 )
-                                .padding(.horizontal, 24)
                                 .padding(.top, 4)
                         }
 
@@ -100,10 +96,8 @@ struct ResourceDetailView: View {
                                 Text(item.displayDescription.replacingOccurrences(of: "\\n", with: "\n"))
                                     .font(.system(size: 15))
                                     .foregroundColor(.primary)
-                                    .padding(.horizontal, 24)
                             } else {
                                 LockedDescriptionView(text: item.displayDescription)
-                                    .padding(.horizontal, 24)
                             }
                         }
 
@@ -117,7 +111,6 @@ struct ResourceDetailView: View {
                                 Text("Disponível")
                                     .font(.system(size: 14))
                             }
-                            .padding(.horizontal, 24)
                         } else {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Resgate por:")
@@ -130,7 +123,6 @@ struct ResourceDetailView: View {
                                         .font(.system(size: 15))
                                 }
                             }
-                            .padding(.horizontal, 24)
                         }
 
                         Spacer().frame(height: 24)
@@ -182,9 +174,9 @@ struct ResourceDetailView: View {
                                 }
                             }
                         }
-                        .padding(.horizontal, 24)
                         .padding(.bottom, 32)
                     }
+                    .padding(.horizontal, 16)
                 }
             }
             .background(Color(.systemBackground))
