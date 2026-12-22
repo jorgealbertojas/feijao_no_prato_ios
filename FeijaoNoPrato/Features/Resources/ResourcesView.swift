@@ -9,15 +9,19 @@ struct ResourcesView: View {
 
     var navigate: (AppRoute) -> Void
     var dismiss: (() -> Void)? = nil
+    // Android mirrors: when non-nil, LaunchedEffect auto-navigates to that category's item list.
+    private let initialCategoria: String?
 
     @StateObject private var viewModel: ResourcesViewModel
     @EnvironmentObject var gamificacaoViewModel: GamificacaoViewModel
     @EnvironmentObject var appDependencies: AppDependencies
     @State private var showFilter = false
+    @State private var didAutoNavigate = false
 
     init(navigate: @escaping (AppRoute) -> Void, dismiss: (() -> Void)? = nil, initialCategoria: String? = nil) {
         self.navigate = navigate
         self.dismiss = dismiss
+        self.initialCategoria = initialCategoria
         _viewModel = StateObject(wrappedValue: ResourcesViewModel(initialCategoria: initialCategoria))
     }
 
@@ -113,6 +117,17 @@ struct ResourcesView: View {
         .navigationBarHidden(true)
         .onAppear {
             gamificacaoViewModel.carregarRescuedItems(repository: appDependencies.gamificacaoRepository)
+            // Android mirrors: when opened with a category parameter, immediately navigate to that
+            // category's item list (ResourcesScreen LaunchedEffect → SCREEN_LIST).
+            if let cat = initialCategoria, !cat.isEmpty, !didAutoNavigate {
+                didAutoNavigate = true
+                let normalised = cat.trimmingCharacters(in: .whitespaces).lowercased()
+                if let item = viewModel.resources.first(where: {
+                    $0.categoria.trimmingCharacters(in: .whitespaces).lowercased() == normalised
+                }) {
+                    navigate(.resourceList(title: item.categoria, items: item.listArrayResourceItem))
+                }
+            }
         }
         .sheet(isPresented: $showFilter) {
             FilterView(
