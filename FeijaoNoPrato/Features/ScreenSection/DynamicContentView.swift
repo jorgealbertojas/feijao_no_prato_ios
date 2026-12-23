@@ -1631,6 +1631,19 @@ private struct OtherTextFieldView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
+            // "Concluído" toolbar — lets user dismiss keyboard easily on iOS 14
+            // (TextEditor has no built-in Done button unlike TextField)
+            HStack {
+                Spacer()
+                Button("Concluído") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                    to: nil, from: nil, for: nil)
+                }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Color.brandOrange)
+            }
+            .padding(.bottom, 2)
+
             ZStack(alignment: .topLeading) {
                 if texto.isEmpty {
                     Text(label)

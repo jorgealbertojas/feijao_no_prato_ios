@@ -246,8 +246,11 @@ struct ScreenSectionView: View {
                 }
                 } // ScrollViewReader
 
-                // Bottom navigation — floats over content with gradient
-                bottomBar
+                // Bottom navigation — hidden while keyboard is open so it
+                // doesn't cover the text input. User dismisses keyboard first, then confirms.
+                if keyboardHeight == 0 {
+                    bottomBar
+                }
             }
             .padding(.bottom, keyboardHeight)
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { n in
