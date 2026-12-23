@@ -156,6 +156,13 @@ final class ScreenSectionViewModel: ObservableObject {
 
         guard let selected = selectedOption, !selected.isEmpty else { return }
 
+        // [NO_FEEDBACK]: reflection questions — no right/wrong, advance directly without any dialog.
+        // Android: personalizacaoSelecionada = "[NO_FEEDBACK]" suppresses all feedback UI.
+        if pergunta.personalizacao == "[NO_FEEDBACK]" {
+            goNext()
+            return
+        }
+
         let opcoes = pergunta.opcoes ?? []
 
         // [SELECT_SLIDER_NUMBER] / [SELECT_SLIDER_NUMBER_QUEST]: always correct — slider records value, no wrong answer
