@@ -133,6 +133,7 @@ struct ScreenSectionView: View {
 
             // Scrollable page content + floating bottom bar overlay
             ZStack(alignment: .bottom) {
+                ScrollViewReader { proxy in
                 ScrollView {
                     if let page = viewModel.currentPage, let items = page.itens {
                         DynamicContentView(
@@ -231,8 +232,19 @@ struct ScreenSectionView: View {
                     }
                     // Extra padding so last content is not hidden behind floating bar
                     Spacer().frame(height: 88)
+                    // Scroll anchor: when keyboard opens, proxy scrolls here so the
+                    // text input at the bottom of the page is visible above the keyboard.
+                    Color.clear.frame(height: 1).id("input_anchor")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onChange(of: keyboardHeight) { height in
+                    if height > 0 {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            proxy.scrollTo("input_anchor", anchor: .bottom)
+                        }
+                    }
+                }
+                } // ScrollViewReader
 
                 // Bottom navigation — floats over content with gradient
                 bottomBar
