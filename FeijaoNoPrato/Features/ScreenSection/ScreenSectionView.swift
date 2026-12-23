@@ -11,6 +11,7 @@ struct ScreenSectionView: View {
 
     @StateObject private var viewModel = ScreenSectionViewModel()
     @EnvironmentObject private var gamificacaoViewModel: GamificacaoViewModel
+    @State private var keyboardHeight: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -236,7 +237,19 @@ struct ScreenSectionView: View {
                 // Bottom navigation — floats over content with gradient
                 bottomBar
             }
+            .padding(.bottom, keyboardHeight)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { n in
+                if let frame = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
+                    withAnimation(.easeOut(duration: 0.25)) { keyboardHeight = frame.height }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                withAnimation(.easeOut(duration: 0.25)) { keyboardHeight = 0 }
+            }
         }
+        // Disable SwiftUI's automatic keyboard avoidance — we handle it manually above
+        // so the floating bottom bar stays correctly positioned above the keyboard.
+        .ignoresSafeArea(.keyboard)
     }
 
     // MARK: - Header (X button + progress bar)
